@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { ArrowRight, Building2, CalendarCheck, CheckCircle2, ChevronRight, ShieldCheck, Search as SearchIcon, Sparkles, TrendingUp, Users } from 'lucide-react-native';
@@ -62,27 +62,27 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const featuredList = Array.isArray(featured) ? featured : [];
   const agencyList = agenciesRes?.data ?? [];
 
-  // DEBUG-ONLY: force scroll-to-top for a clean screenshot.
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  useEffect(() => {
-    const t = setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: false }), 300);
-    return () => clearTimeout(t);
-  }, []);
-
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50">
-    <ScrollView ref={scrollRef} className="flex-1 bg-slate-50" contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
-      {/* Hero */}
-      <LinearGradient
-        colors={gradients.brand}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        className="pt-11 pb-12 rounded-b-[36px] overflow-hidden">
+    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
+      {/* Hero — the gradient is a pure absolute-fill background layer; all
+          real layout (padding included) lives on the plain Views on top of
+          it, since this LinearGradient silently drops padding-top and
+          padding-bottom applied via className (a NativeWind/third-party
+          component quirk confirmed by direct testing — general padding and
+          border-radius classes work fine on it, directional ones do not). */}
+      <View className="rounded-b-[36px] overflow-hidden">
+        <LinearGradient
+          colors={gradients.brand}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         {/* Decorative glow orbs — echoes the web hero's ambient depth */}
         <View className="absolute -top-10 -right-14 w-56 h-56 rounded-full bg-white/10" pointerEvents="none" />
         <View className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-white/[0.07]" pointerEvents="none" />
 
-        <View className="px-5">
+        <View className="px-5 pt-11 pb-12">
           <View className="flex-row items-center gap-2 self-start bg-white/10 border border-white/20 rounded-full px-3 py-1.5 mb-5">
             <View className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <Text className="text-white/90 text-xs font-semibold">Trusted by 30,000+ clients</Text>
@@ -117,7 +117,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
             ))}
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Categories */}
       <View className="mt-9">
