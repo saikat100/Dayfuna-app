@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, Image, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { BadgeCheck, Calendar, Check, CircleAlert, Clock, MapPin, Star } from 'lucide-react-native';
 import { useApi } from '../../hooks/useApi';
@@ -33,6 +34,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
   const { isAuthenticated } = useAuth();
   const { createBooking, loading: bookingLoading } = useBooking();
   const [activeTab, setActiveTab] = useState<Tab>('overview');
+  const insets = useSafeAreaInsets();
 
   const { data: service, loading, error } = useApi(() => getServiceBySlug(slug), { immediate: true, deps: [slug] });
 
@@ -230,8 +232,14 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
 
       {/* Sticky book bar */}
       <View
-        className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-5 pt-3 pb-6 flex-row items-center gap-4"
-        style={{ shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: -2 } }}>
+        className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-5 pt-3 flex-row items-center gap-4"
+        style={{
+          paddingBottom: Math.max(insets.bottom, 12),
+          shadowColor: '#000',
+          shadowOpacity: 0.08,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: -2 },
+        }}>
         <View className="flex-1">
           <Text className="text-xl font-black text-primary-600">{formatCurrency(service.price, service.currency)}</Text>
           <Text className="text-[11px] text-slate-400">{PRICE_TYPE_LABEL[service.priceType]}</Text>

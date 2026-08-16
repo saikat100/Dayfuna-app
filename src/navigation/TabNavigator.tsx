@@ -1,5 +1,6 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Building2, House, LayoutGrid, BookOpen, CircleUserRound } from 'lucide-react-native';
 import HomeScreen from '../screens/public/HomeScreen';
 import ServicesScreen from '../screens/public/ServicesScreen';
@@ -20,13 +21,20 @@ const ICONS: Record<keyof TabParamList, typeof House> = {
 };
 
 export default function TabNavigator() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary[600],
         tabBarInactiveTintColor: colors.slate[400],
-        tabBarStyle: { height: 62, paddingTop: 8, paddingBottom: 10, borderTopColor: colors.slate[100] },
+        tabBarStyle: {
+          height: 52 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 10),
+          borderTopColor: colors.slate[100],
+        },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarIcon: ({ color }: { color: string }) => {
           const Icon = ICONS[route.name as keyof TabParamList];

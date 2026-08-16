@@ -1,5 +1,6 @@
 import React from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from 'lucide-react-native';
 import { colors } from '../../lib/theme';
 
@@ -12,6 +13,8 @@ interface BottomSheetProps {
 }
 
 export function BottomSheet({ visible, onClose, title, children, footer }: BottomSheetProps) {
+  const insets = useSafeAreaInsets();
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable className="flex-1 bg-black/40" onPress={onClose} />
@@ -38,7 +41,8 @@ export function BottomSheet({ visible, onClose, title, children, footer }: Botto
           </View>
         ) : null}
         <View className="px-5 py-4">{children}</View>
-        {footer ? <View className="px-5 pb-6 pt-2 border-t border-slate-100">{footer}</View> : null}
+        {footer ? <View className="px-5 pt-2 border-t border-slate-100">{footer}</View> : null}
+        <View style={{ height: Math.max(insets.bottom, 16) }} />
       </View>
     </Modal>
   );
