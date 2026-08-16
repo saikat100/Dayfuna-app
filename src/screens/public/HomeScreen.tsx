@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
@@ -62,42 +62,60 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const featuredList = Array.isArray(featured) ? featured : [];
   const agencyList = agenciesRes?.data ?? [];
 
+  // DEBUG-ONLY: force scroll-to-top for a clean screenshot.
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    const t = setTimeout(() => scrollRef.current?.scrollTo({ y: 0, animated: false }), 300);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50">
-    <ScrollView className="flex-1 bg-slate-50" contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scrollRef} className="flex-1 bg-slate-50" contentContainerClassName="pb-10" showsVerticalScrollIndicator={false}>
       {/* Hero */}
-      <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} className="pt-6 pb-8 px-5 rounded-b-[32px]">
-        <View className="flex-row items-center gap-2 self-start bg-white/10 border border-white/20 rounded-full px-3 py-1.5 mb-4">
-          <View className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <Text className="text-white/90 text-xs font-semibold">Trusted by 30,000+ clients</Text>
-        </View>
-        <Text className="text-white text-3xl font-extrabold leading-tight mb-2">
-          Find the Perfect{'\n'}Service for Your Needs
-        </Text>
-        <Text className="text-indigo-100 text-[15px] leading-relaxed mb-6">
-          Connect with verified agencies for visa, apartments, university & more.
-        </Text>
+      <LinearGradient
+        colors={gradients.brand}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="pt-11 pb-12 rounded-b-[36px] overflow-hidden">
+        {/* Decorative glow orbs — echoes the web hero's ambient depth */}
+        <View className="absolute -top-10 -right-14 w-56 h-56 rounded-full bg-white/10" pointerEvents="none" />
+        <View className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-white/[0.07]" pointerEvents="none" />
 
-        <SearchBar
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          onClear={() => setSearchQuery('')}
-          placeholder="Search visa, apartment, university..."
-          onSubmitEditing={() => navigation.navigate('Services', { search: searchQuery || undefined })}
-        />
+        <View className="px-5">
+          <View className="flex-row items-center gap-2 self-start bg-white/10 border border-white/20 rounded-full px-3 py-1.5 mb-5">
+            <View className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <Text className="text-white/90 text-xs font-semibold">Trusted by 30,000+ clients</Text>
+          </View>
+          <Text className="text-white text-[33px] font-extrabold leading-[1.15] tracking-tight mb-3">
+            Find the Perfect{'\n'}Service for Your Needs
+          </Text>
+          <Text className="text-indigo-100 text-[15px] leading-relaxed mb-7 pr-6">
+            Connect with verified agencies for visa, apartments, university & more.
+          </Text>
 
-        <View className="flex-row gap-2 mt-5">
-          {[{ Icon: Building2, label: '500+', sub: 'Agencies' }, { Icon: TrendingUp, label: '10K+', sub: 'Bookings' }, { Icon: Users, label: '50K+', sub: 'Clients' }].map(s => (
-            <View key={s.sub} className="flex-1 flex-row items-center gap-2 bg-white/10 border border-white/15 rounded-2xl px-3 py-2.5">
-              <View className="w-7 h-7 rounded-lg bg-white/15 items-center justify-center">
-                <s.Icon size={14} color="#fde68a" />
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            placeholder="Search visa, apartment, university..."
+            onSubmitEditing={() => navigation.navigate('Services', { search: searchQuery || undefined })}
+            className="shadow-xl"
+          />
+
+          <View className="flex-row gap-2.5 mt-6">
+            {[{ Icon: Building2, label: '500+', sub: 'Agencies' }, { Icon: TrendingUp, label: '10K+', sub: 'Bookings' }, { Icon: Users, label: '50K+', sub: 'Clients' }].map(s => (
+              <View key={s.sub} className="flex-1 flex-row items-center gap-2.5 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-3">
+                <View className="w-8 h-8 rounded-xl bg-white/15 items-center justify-center">
+                  <s.Icon size={15} color="#fde68a" />
+                </View>
+                <View>
+                  <Text className="text-white text-sm font-black leading-none">{s.label}</Text>
+                  <Text className="text-indigo-200 text-[10px] mt-1">{s.sub}</Text>
+                </View>
               </View>
-              <View>
-                <Text className="text-white text-sm font-black leading-none">{s.label}</Text>
-                <Text className="text-indigo-200 text-[10px] mt-0.5">{s.sub}</Text>
-              </View>
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
       </LinearGradient>
 

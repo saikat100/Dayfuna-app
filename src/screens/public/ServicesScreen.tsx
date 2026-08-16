@@ -26,6 +26,17 @@ const SORT_OPTIONS = [
   { value: 'rating', label: 'Highest Rated' },
 ];
 
+// The API only accepts sortBy=price|rating|createdAt + a separate sortOrder
+// — it has no "latest"/"price_asc"/"price_desc" concept. Maps the UI's
+// combined sort choice to those two params (mirrors the web app's mapping).
+// 'latest' omits both, falling back to the API's own default (createdAt desc).
+const SORT_API_MAP: Record<string, { sortBy?: string; sortOrder?: string }> = {
+  latest: {},
+  price_asc: { sortBy: 'price', sortOrder: 'asc' },
+  price_desc: { sortBy: 'price', sortOrder: 'desc' },
+  rating: { sortBy: 'rating', sortOrder: 'desc' },
+};
+
 const GAP = 12;
 
 export default function ServicesScreen({ navigation, route }: TabScreenProps<'Services'>) {
@@ -59,7 +70,7 @@ export default function ServicesScreen({ navigation, route }: TabScreenProps<'Se
         minPrice: minPrice || undefined,
         maxPrice: maxPrice || undefined,
         rating: rating ? String(rating) : undefined,
-        sortBy,
+        ...SORT_API_MAP[sortBy],
       }),
     [debouncedSearch, categoryId, minPrice, maxPrice, rating, sortBy],
   );
