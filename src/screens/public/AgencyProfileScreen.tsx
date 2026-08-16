@@ -44,7 +44,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
 
   if (loading) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="p-5">
           <SkeletonCard />
@@ -55,7 +55,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
 
   if (error || !agency) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-slate-500 text-center mb-4">{error ?? 'Agency not found.'}</Text>

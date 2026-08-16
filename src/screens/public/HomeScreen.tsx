@@ -42,6 +42,15 @@ function SectionHeader({ label, title, onViewAll }: { label: string; title: stri
   );
 }
 
+function RailEmptyState({ icon, message }: { icon: React.ReactNode; message: string }) {
+  return (
+    <View className="mx-5 flex-row items-center gap-3 bg-white rounded-2xl border border-slate-100 border-dashed px-4 py-5">
+      {icon}
+      <Text className="flex-1 text-sm text-slate-400">{message}</Text>
+    </View>
+  );
+}
+
 export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -166,22 +175,28 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
       </View>
 
       {/* Trust strip */}
-      <LinearGradient colors={gradients.brand} className="mt-9 mx-5 rounded-2xl p-5 gap-4">
-        {[
-          { Icon: ShieldCheck, title: 'Verified Agencies', desc: 'Every agency is manually reviewed before listing.' },
-          { Icon: TrendingUp, title: 'Best Price Guarantee', desc: 'Transparent pricing, no hidden fees.' },
-        ].map(t => (
-          <View key={t.title} className="flex-row items-start gap-3">
-            <View className="w-10 h-10 rounded-xl bg-white/15 items-center justify-center">
-              <t.Icon size={18} color="#fde68a" />
+      <View className="mt-9 mx-5 rounded-2xl overflow-hidden">
+        <LinearGradient
+          colors={gradients.brand}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          className="p-5 gap-4">
+          {[
+            { Icon: ShieldCheck, title: 'Verified Agencies', desc: 'Every agency is manually reviewed before listing.' },
+            { Icon: TrendingUp, title: 'Best Price Guarantee', desc: 'Transparent pricing, no hidden fees.' },
+          ].map(t => (
+            <View key={t.title} className="flex-row items-start gap-3">
+              <View className="w-10 h-10 rounded-xl bg-white/15 items-center justify-center">
+                <t.Icon size={18} color="#fde68a" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-white font-bold text-sm mb-0.5">{t.title}</Text>
+                <Text className="text-indigo-100 text-xs leading-relaxed">{t.desc}</Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-white font-bold text-sm mb-0.5">{t.title}</Text>
-              <Text className="text-indigo-100 text-xs leading-relaxed">{t.desc}</Text>
-            </View>
-          </View>
-        ))}
-      </LinearGradient>
+          ))}
+        </LinearGradient>
+      </View>
 
       {/* Agencies */}
       <View className="mt-9">
@@ -207,19 +222,25 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
       </View>
 
       {/* CTA */}
-      <LinearGradient colors={gradients.brand} className="mt-9 mx-5 rounded-2xl p-6 items-center">
-        <Text className="text-white text-xl font-extrabold text-center mb-2">Ready to Get Started?</Text>
-        <Text className="text-indigo-100 text-sm text-center mb-5 leading-relaxed">
-          Join thousands of satisfied clients who found the right service on Dayfuna.
-        </Text>
-        <Button
-          variant="secondary"
-          className="bg-white"
-          rightIcon={<ArrowRight size={16} color={colors.primary[700]} />}
-          onPress={() => navigation.navigate('Services')}>
-          Browse Services
-        </Button>
-      </LinearGradient>
+      <View className="mt-9 mx-5 rounded-2xl overflow-hidden">
+        <LinearGradient
+          colors={gradients.brand}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          className="p-6 items-center">
+          <Text className="text-white text-xl font-extrabold text-center mb-2">Ready to Get Started?</Text>
+          <Text className="text-indigo-100 text-sm text-center mb-5 leading-relaxed">
+            Join thousands of satisfied clients who found the right service on Dayfuna.
+          </Text>
+          <Button
+            variant="secondary"
+            className="bg-white"
+            rightIcon={<ArrowRight size={16} color={colors.primary[700]} />}
+            onPress={() => navigation.navigate('Services')}>
+            Browse Services
+          </Button>
+        </LinearGradient>
+      </View>
     </ScrollView>
     </SafeAreaView>
   );

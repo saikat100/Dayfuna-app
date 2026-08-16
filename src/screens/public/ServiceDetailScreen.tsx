@@ -50,7 +50,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
 
   if (loading) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="p-5 gap-4">
           <SkeletonCard />
@@ -61,7 +61,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
 
   if (error || !service) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-slate-500 text-center mb-4">{error ?? 'Service not found.'}</Text>

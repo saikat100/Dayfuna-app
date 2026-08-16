@@ -43,7 +43,7 @@ export default function ForgotPasswordScreen({ navigation }: RootStackScreenProp
 
   if (submitted) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 px-8 pt-10 items-center">
           <View className="w-20 h-20 rounded-full bg-primary-100 items-center justify-center mb-6">
@@ -63,7 +63,7 @@ export default function ForgotPasswordScreen({ navigation }: RootStackScreenProp
   }
 
   return (
-    <Screen>
+    <Screen edges={['bottom', 'left', 'right']}>
       <Header onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pt-4 pb-10">

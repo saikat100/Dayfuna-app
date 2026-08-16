@@ -43,9 +43,11 @@ export default function AccountScreen({ navigation }: TabScreenProps<'Account'>)
             className="w-44 h-11 mb-8"
             resizeMode="contain"
           />
-          <LinearGradient colors={gradients.primary} className="w-20 h-20 rounded-3xl items-center justify-center mb-6">
-            <UserIcon size={32} color="#fff" />
-          </LinearGradient>
+          <View className="mb-6">
+            <LinearGradient colors={gradients.primary} className="w-20 h-20 rounded-3xl items-center justify-center">
+              <UserIcon size={32} color="#fff" />
+            </LinearGradient>
+          </View>
           <Text className="text-xl font-bold text-slate-900 mb-2 text-center">Sign in to your account</Text>
           <Text className="text-sm text-slate-500 text-center leading-relaxed mb-8">
             Track bookings, message agencies, and manage your profile — all in one place.

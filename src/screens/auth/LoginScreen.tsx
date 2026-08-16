@@ -49,7 +49,7 @@ export default function LoginScreen({ navigation }: RootStackScreenProps<'Login'
   };
 
   return (
-    <Screen edges={['top', 'bottom', 'left', 'right']}>
+    <Screen edges={['bottom', 'left', 'right']}>
       <Header onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pt-4 pb-10">

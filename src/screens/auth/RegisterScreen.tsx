@@ -97,7 +97,7 @@ export default function RegisterScreen({ navigation }: RootStackScreenProps<'Reg
   // ── Step 1: role picker ─────────────────────────────────────────────────
   if (!role) {
     return (
-      <Screen>
+      <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 px-6 pt-6">
           <Text className="text-2xl font-bold text-slate-900 text-center">Create your account</Text>
@@ -142,7 +142,7 @@ export default function RegisterScreen({ navigation }: RootStackScreenProps<'Reg
 
   // ── Step 2: form ─────────────────────────────────────────────────────────
   return (
-    <Screen>
+    <Screen edges={['bottom', 'left', 'right']}>
       <Header onBack={() => setRole(null)} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pt-2 pb-10">
