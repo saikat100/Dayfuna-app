@@ -45,7 +45,7 @@ export default function ForgotPasswordScreen({ navigation }: RootStackScreenProp
     return (
       <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
-        <View className="flex-1 px-8 pt-10 items-center">
+        <View className="flex-1 px-8 items-center justify-center">
           <View className="w-20 h-20 rounded-full bg-primary-100 items-center justify-center mb-6">
             <CircleCheckBig size={36} color={colors.primary[600]} />
           </View>
@@ -54,7 +54,7 @@ export default function ForgotPasswordScreen({ navigation }: RootStackScreenProp
             We sent a password reset link to <Text className="font-semibold text-slate-700">{submittedEmail}</Text>.
             Check your inbox and follow the instructions.
           </Text>
-          <Button size="lg" className="mt-8" leftIcon={<ArrowLeft size={16} color="#fff" />} onPress={() => navigation.navigate('Login')}>
+          <Button size="lg" fullWidth className="mt-8" leftIcon={<ArrowLeft size={16} color="#fff" />} onPress={() => navigation.navigate('Login')}>
             Back to Login
           </Button>
         </View>
@@ -66,7 +66,7 @@ export default function ForgotPasswordScreen({ navigation }: RootStackScreenProp
     <Screen edges={['bottom', 'left', 'right']}>
       <Header onBack={() => navigation.goBack()} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pt-4 pb-10">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pt-4 pb-10">
           <Text className="text-2xl font-bold text-slate-900">Forgot your password?</Text>
           <Text className="text-sm text-slate-500 mt-1 mb-8">Enter your email and we&apos;ll send you a reset link.</Text>
 

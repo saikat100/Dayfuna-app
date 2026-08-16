@@ -99,7 +99,7 @@ export default function RegisterScreen({ navigation }: RootStackScreenProps<'Reg
     return (
       <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
-        <View className="flex-1 px-6 pt-6">
+        <View className="flex-1 px-5 pt-4">
           <Text className="text-2xl font-bold text-slate-900 text-center">Create your account</Text>
           <Text className="text-sm text-slate-500 mt-1 mb-8 text-center">How would you like to use Dayfuna?</Text>
 
@@ -145,7 +145,7 @@ export default function RegisterScreen({ navigation }: RootStackScreenProps<'Reg
     <Screen edges={['bottom', 'left', 'right']}>
       <Header onBack={() => setRole(null)} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pt-2 pb-10">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pt-4 pb-10">
           <Text className="text-2xl font-bold text-slate-900">
             {role === 'AGENCY' ? 'Create Agency Account' : 'Create Your Account'}
           </Text>

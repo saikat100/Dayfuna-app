@@ -20,7 +20,7 @@ export function Header({ title, onBack, right, variant = 'solid' }: HeaderProps)
   return (
     <View
       className={cn(
-        'flex-row items-center px-4 pb-3',
+        'flex-row items-center px-5 pb-3',
         overlay ? 'absolute top-0 left-0 right-0 z-10' : 'bg-white border-b border-slate-100',
       )}
       style={{ paddingTop: insets.top + 8 }}>

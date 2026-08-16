@@ -71,7 +71,7 @@ export default function BlogScreen({ navigation }: TabScreenProps<'Blog'>) {
         <FlatList
           data={items}
           keyExtractor={item => String(item.id)}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24, gap: 14 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24, gap: 12 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary[600]} />}
           onEndReachedThreshold={0.4}
           onEndReached={loadMore}

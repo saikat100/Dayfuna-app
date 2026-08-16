@@ -102,7 +102,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
       </LinearGradient>
 
       {/* Categories */}
-      <View className="mt-8">
+      <View className="mt-9">
         <SectionHeader label="Our Services" title="Browse by Category" onViewAll={() => navigation.navigate('Services')} />
         {categoriesLoading ? (
           <View className="flex-row flex-wrap gap-3 px-5">
