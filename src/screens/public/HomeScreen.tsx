@@ -101,7 +101,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
               <Skeleton key={i} className="w-[47%] h-28 rounded-2xl" />
             ))}
           </View>
-        ) : (
+        ) : categoryList.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-5 gap-3">
             {categoryList.map(cat => (
               <CategoryCard
@@ -112,6 +112,8 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
               />
             ))}
           </ScrollView>
+        ) : (
+          <RailEmptyState icon={<Building2 size={20} color={colors.slate[300]} />} message="Categories will show up here once available." />
         )}
       </View>
 
@@ -122,7 +124,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           <View className="flex-row gap-3 px-5">
             <SkeletonCard />
           </View>
-        ) : (
+        ) : featuredList.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-5 gap-3">
             {featuredList.slice(0, 6).map(service => (
               <ServiceCard
@@ -133,6 +135,8 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
               />
             ))}
           </ScrollView>
+        ) : (
+          <RailEmptyState icon={<SearchIcon size={20} color={colors.slate[300]} />} message="Featured services will show up here once available." />
         )}
       </View>
 
@@ -186,7 +190,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
           <View className="px-5">
             <Skeleton className="w-64 h-52 rounded-2xl" />
           </View>
-        ) : (
+        ) : agencyList.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-5 gap-3">
             {agencyList.slice(0, 6).map(agency => (
               <AgencyCard
@@ -197,6 +201,8 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
               />
             ))}
           </ScrollView>
+        ) : (
+          <RailEmptyState icon={<Building2 size={20} color={colors.slate[300]} />} message="Agencies will show up here once available." />
         )}
       </View>
 
