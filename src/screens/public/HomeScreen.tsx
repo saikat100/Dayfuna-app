@@ -91,14 +91,14 @@ export default function HomeScreen({ navigation }: TabScreenProps<'Home'>) {
             Find the Perfect{'\n'}Service for Your Needs
           </Text>
           <Text className="text-indigo-100 text-[15px] leading-relaxed mb-7 pr-6">
-            Connect with verified agencies for visa, apartments, university & more.
+            Book apartments, houses, hotels & travel packages from verified hosts.
           </Text>
 
           <SearchBar
             value={searchQuery}
             onChangeText={setSearchQuery}
             onClear={() => setSearchQuery('')}
-            placeholder="Search visa, apartment, university..."
+            placeholder="Search apartment, house, hotel..."
             onSubmitEditing={() => navigation.navigate('Services', { search: searchQuery || undefined })}
             className="shadow-xl"
           />

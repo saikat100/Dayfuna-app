@@ -10,6 +10,21 @@ Sibling repos (each has its own git):
 | `DayfunaBackend` | Express + Prisma + MySQL API | `saikat100/DayfunaAPI` |
 | `DayfunaFrontend` | React + Vite web app | `saikat100/Dayfuna-new` |
 
+## Business
+
+**Dayfuna** is an **Airbnb-style marketplace for stays and travel**: clients (USER) book apartments, houses, hotels and travel packages from verified hosts/agencies (AGENCY); admins (ADMIN) run the platform. Domain: dayfuna.com.
+
+Target service categories (seeded in `DayfunaBackend/prisma/seed.ts`):
+
+1. Apartment Rental
+2. House Rental
+3. Hotel Booking
+4. Travel Packages
+
+Sister business: **GlobeAdmit** (study-abroad services: visa, university application, legal, translation, immigration, health insurance). It is a separate set of repos (`GlobeAdmit*`) with its own database. Those categories no longer belong in Dayfuna.
+
+> Status: the local `dayfunaDB` still contains the original 8 mixed categories and their services/bookings. Clean-up is pending (see below). The stay-specific booking model (check-in/out dates, guests, nightly price, amenities, location) is not implemented yet — services currently use the generic `price` / `priceType` model.
+
 ## Naming quirk
 
 The project was created from the RN template as `AwesomeApp`. `app.json` has `name: "AwesomeApp"`, `displayName: "Dayfuna"`, and the native projects are `ios/AwesomeApp*` and `android/`. `package.json` name is also `AwesomeApp`. Do not rename the `name` field without updating native projects.

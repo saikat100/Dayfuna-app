@@ -5,6 +5,7 @@ import {
   Compass,
   GraduationCap,
   Globe,
+  Hotel,
   House,
   Languages,
   Plane,
@@ -30,6 +31,8 @@ interface CategoryConfig {
 const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
   'visa processing': { Icon: Globe, bg: 'bg-indigo-50', iconColor: colors.primary[500] },
   'apartment rental': { Icon: House, bg: 'bg-blue-50', iconColor: '#3b82f6' },
+  'house rental': { Icon: House, bg: 'bg-sky-50', iconColor: '#0ea5e9' },
+  'hotel booking': { Icon: Hotel, bg: 'bg-violet-50', iconColor: '#8b5cf6' },
   'university application': { Icon: GraduationCap, bg: 'bg-emerald-50', iconColor: colors.emerald[500] },
   'legal support': { Icon: Scale, bg: 'bg-amber-50', iconColor: colors.amber[500] },
   'travel packages': { Icon: Plane, bg: 'bg-rose-50', iconColor: '#f43f5e' },

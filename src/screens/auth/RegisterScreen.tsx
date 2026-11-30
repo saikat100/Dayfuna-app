@@ -178,7 +178,7 @@ export default function RegisterScreen({ navigation }: RootStackScreenProps<'Reg
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
                     label="Agency Name"
-                    placeholder="Acme Travel Agency"
+                    placeholder="Acme Stays"
                     value={value}
                     onChangeText={onChange}
                     onBlur={onBlur}
