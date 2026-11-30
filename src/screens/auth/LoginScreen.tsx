@@ -13,8 +13,8 @@ import { colors } from '../../lib/theme';
 import type { RootStackScreenProps } from '../../navigation/types';
 
 const loginSchema = z.object({
-  email: z.email('Invalid email'),
-  password: z.string().min(1, 'Password required'),
+  email: z.email('Enter a valid email address'),
+  password: z.string().min(1, 'Enter your password'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -41,7 +41,7 @@ export default function LoginScreen({ navigation }: RootStackScreenProps<'Login'
       if (err?.status === 401 || err?.status === 404) {
         setFormError('Invalid email or password.');
       } else {
-        setFormError(err?.message ?? 'Login failed. Please try again.');
+        setFormError(err?.message ?? 'Could not sign in. Check your connection and try again.');
       }
     } finally {
       setSubmitting(false);
@@ -132,7 +132,7 @@ export default function LoginScreen({ navigation }: RootStackScreenProps<'Login'
           <View className="flex-row justify-center mt-8">
             <Text className="text-sm text-slate-500">Don&apos;t have an account? </Text>
             <Button variant="link" size="sm" className="p-0 h-auto" onPress={() => navigation.navigate('Register')}>
-              Register here
+              Create one
             </Button>
           </View>
         </ScrollView>

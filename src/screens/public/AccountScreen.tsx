@@ -10,9 +10,9 @@ import { colors, gradients } from '../../lib/theme';
 import type { TabScreenProps } from '../../navigation/types';
 
 const DASHBOARD_LABEL: Record<string, string> = {
-  ADMIN: 'Admin Panel',
-  AGENCY: 'Agency Dashboard',
-  USER: 'My Dashboard',
+  ADMIN: 'Admin dashboard',
+  AGENCY: 'Host dashboard',
+  USER: 'My trips',
 };
 
 function MenuRow({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
@@ -50,13 +50,13 @@ export default function AccountScreen({ navigation }: TabScreenProps<'Account'>)
           </View>
           <Text className="text-xl font-bold text-slate-900 mb-2 text-center">Sign in to your account</Text>
           <Text className="text-sm text-slate-500 text-center leading-relaxed mb-8">
-            Track bookings, message agencies, and manage your profile — all in one place.
+            See your booking requests and manage your profile.
           </Text>
           <Button size="lg" fullWidth onPress={() => navigation.navigate('Login')}>
-            Sign In
+            Sign in
           </Button>
           <Button variant="outline" size="lg" fullWidth className="mt-3" onPress={() => navigation.navigate('Register')}>
-            Create Account
+            Create account
           </Button>
         </View>
       </Screen>
@@ -89,7 +89,7 @@ export default function AccountScreen({ navigation }: TabScreenProps<'Account'>)
           />
           <MenuRow
             icon={<FileText size={18} color={colors.primary[600]} />}
-            label="My Bookings"
+            label="My bookings"
             onPress={() => comingSoon('Bookings')}
           />
           <MenuRow
@@ -104,13 +104,13 @@ export default function AccountScreen({ navigation }: TabScreenProps<'Account'>)
           />
           <MenuRow
             icon={<UserIcon size={18} color={colors.primary[600]} />}
-            label="Edit Profile"
+            label="Edit profile"
             onPress={() => comingSoon('Profile editing')}
           />
           {user.role === 'ADMIN' ? (
             <MenuRow
               icon={<ShieldCheck size={18} color={colors.primary[600]} />}
-              label="Platform Settings"
+              label="Platform settings"
               onPress={() => comingSoon('Platform settings')}
             />
           ) : null}
@@ -124,7 +124,7 @@ export default function AccountScreen({ navigation }: TabScreenProps<'Account'>)
           textClassName="text-red-600"
           className="border-red-200"
           onPress={logout}>
-          Log Out
+          Sign out
         </Button>
       </ScrollView>
     </Screen>

@@ -2,7 +2,7 @@
 
 export type UserRole = 'USER' | 'AGENCY' | 'ADMIN'
 
-export type BookingStatus =
+type BookingStatus =
   | 'PENDING'
   | 'CONFIRMED'
   | 'IN_PROGRESS'
@@ -11,15 +11,15 @@ export type BookingStatus =
   | 'REFUNDED'
   | 'REJECTED'
 
-export type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT'
+type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT'
 
-export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD' | 'ONLINE'
+type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD' | 'ONLINE'
 
-export type PaymentStatus = 'PENDING' | 'PAID' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED'
+type PaymentStatus = 'PENDING' | 'PAID' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED'
 
 export type PriceType = 'FIXED' | 'HOURLY' | 'CUSTOM' | 'STARTING_FROM' | 'PER_PERSON' | 'NEGOTIABLE'
 
-export type BlogStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+type BlogStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
 
 // ─── Core Entities ────────────────────────────────────────────────────────────
 
@@ -97,7 +97,7 @@ export interface Service {
   createdAt: string
 }
 
-export interface Payment {
+interface Payment {
   id: number
   bookingId: number
   userId: number
@@ -109,7 +109,7 @@ export interface Payment {
   paidAt?: string
 }
 
-export interface BookingDocument {
+interface BookingDocument {
   id: number
   bookingId: number
   userId: number
@@ -144,65 +144,6 @@ export interface Booking {
   createdAt: string
 }
 
-export interface ChatMessage {
-  id: number
-  chatId: number
-  senderId: number
-  senderType: 'USER' | 'AGENCY' | 'ADMIN'
-  content?: string
-  fileUrl?: string
-  fileType?: string
-  isRead: boolean
-  readAt?: string
-  createdAt: string
-  sender?: Pick<User, 'id' | 'name' | 'avatar'>
-}
-
-export interface Chat {
-  id: number
-  bookingId: number
-  userId: number
-  agencyId: number
-  isActive: boolean
-  createdAt: string
-  updatedAt: string
-  booking?: {
-    id: number
-    bookingNumber: string
-    status: BookingStatus
-    service: { id: number; title: string; thumbnail?: string }
-  }
-  agency?: { id: number; name: string; logo?: string }
-  lastMessage?: ChatMessage | null
-}
-
-export interface Review {
-  id: number
-  bookingId: number
-  userId: number
-  agencyId: number
-  serviceId: number
-  rating: number
-  comment?: string
-  reply?: string
-  repliedAt?: string
-  isPublished: boolean
-  user?: Pick<User, 'name' | 'avatar'>
-  createdAt: string
-}
-
-export interface Notification {
-  id: number
-  userId: number
-  type: string
-  title: string
-  message: string
-  data?: Record<string, unknown>
-  isRead: boolean
-  readAt?: string
-  createdAt: string
-}
-
 export interface Blog {
   id: number
   authorId: number
@@ -217,24 +158,7 @@ export interface Blog {
   createdAt: string
 }
 
-export interface Banner {
-  id: number
-  title: string
-  subtitle?: string
-  image: string
-  link?: string
-  position: string
-  isActive: boolean
-  sortOrder: number
-}
-
 // ─── API Response Shapes ──────────────────────────────────────────────────────
-
-export interface ApiResponse<T> {
-  success: boolean
-  message: string
-  data?: T
-}
 
 export interface PaginatedResponse<T> {
   success: boolean

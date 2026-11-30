@@ -42,8 +42,8 @@ export default function TabNavigator() {
         },
       })}>
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Services" component={ServicesScreen} />
-      <Tab.Screen name="Agencies" component={AgenciesScreen} />
+      <Tab.Screen name="Services" component={ServicesScreen} options={{ tabBarLabel: 'Listings' }} />
+      <Tab.Screen name="Agencies" component={AgenciesScreen} options={{ tabBarLabel: 'Hosts' }} />
       <Tab.Screen name="Blog" component={BlogScreen} />
       <Tab.Screen name="Account" component={AccountScreen} />
     </Tab.Navigator>

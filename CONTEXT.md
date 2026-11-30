@@ -1,6 +1,6 @@
 # DayfunaMobileApp — Context
 
-React Native mobile app for **Dayfuna**, a multi-vendor service marketplace (visa, apartments, university applications, legal support, etc.). Currently a **browse-and-sign-in** app: public discovery screens plus auth. It talks to the production `DayfunaBackend`.
+React Native mobile app for **Dayfuna**, an Airbnb-style marketplace for stays and travel in Bangladesh. Currently a **browse-and-sign-in** app: public discovery screens plus auth. It talks to the production `DayfunaBackend`.
 
 Sibling repos (each has its own git):
 
@@ -21,9 +21,9 @@ Target service categories (seeded in `DayfunaBackend/prisma/seed.ts`):
 3. Hotel Booking
 4. Travel Packages
 
-Sister business: **GlobeAdmit** (study-abroad services: visa, university application, legal, translation, immigration, health insurance). It is a separate set of repos (`GlobeAdmit*`) with its own database. Those categories no longer belong in Dayfuna.
+Sister business: **GlobeAdmit** (study-abroad services: visa, university application, legal, translation, immigration, health insurance). It is a separate set of repos (`GlobeAdmit*`) with its own database.
 
-> Status: the local `dayfunaDB` still contains the original 8 mixed categories and their services/bookings. Clean-up is pending (see below). The stay-specific booking model (check-in/out dates, guests, nightly price, amenities, location) is not implemented yet — services currently use the generic `price` / `priceType` model.
+> Status: the mobile app still uses the generic `price` / `priceType` service model. The stay-specific booking model (check-in/out dates, guests, nightly price + cleaning fee, amenities, house rules) exists in the backend and web app but is not built into the app, and the app has no booking flow yet.
 
 ## Naming quirk
 
@@ -31,7 +31,7 @@ The project was created from the RN template as `AwesomeApp`. `app.json` has `na
 
 ## Stack
 
-React Native 0.87, React 19.2, TypeScript 6, React Navigation 7 (native-stack + bottom-tabs), NativeWind 4 (Tailwind 3 classes in RN), `lucide-react-native` icons, React Hook Form + Zod, Axios, AsyncStorage v3 (tokens), `react-native-linear-gradient`, `react-native-svg`, `react-native-gesture-handler`, `react-native-safe-area-context`, `react-native-screens`, `react-native-image-picker`, `@react-native-documents/picker`, `date-fns`. Node >= 22.11. iOS uses CocoaPods via Bundler (`vendor/bundle` holds locally installed gems; Ruby 2.6 path).
+React Native 0.87, React 19.2, TypeScript 6, React Navigation 7 (native-stack + bottom-tabs), NativeWind 4 (Tailwind 3 classes in RN), `lucide-react-native` icons, React Hook Form + Zod, Axios, AsyncStorage v3 (tokens), `react-native-linear-gradient`, `react-native-svg`, `react-native-gesture-handler`, `react-native-safe-area-context`, `react-native-screens`, `react-native-image-picker` and `@react-native-documents/picker` (native, currently unused by JS). Node >= 22.11. iOS uses CocoaPods via Bundler (`vendor/bundle` holds locally installed gems; Ruby 2.6 path).
 
 ## Commands
 
@@ -42,6 +42,7 @@ React Native 0.87, React 19.2, TypeScript 6, React Navigation 7 (native-stack + 
 | `bundle install` then `bundle exec pod install` (in `ios/`) | Install iOS native deps (first clone / after native dep changes) |
 | `npm run lint` | ESLint |
 | `npm test` | Jest (only the template `__tests__/App.test.tsx`) |
+| `npx tsc --noEmit` | Type check |
 
 ## Backend connection
 
@@ -54,13 +55,13 @@ index.js                 # entry; LogBox ignores via require() BEFORE gesture-ha
 App.tsx                  # SafeAreaProvider → AuthProvider → NavigationContainer; shows SplashScreen while auth loads
 global.css, tailwind.config.js, nativewind-env.d.ts, babel/metro config   # NativeWind setup
 src/
-  api/                   # admin, agency, auth, blog, booking, category, chat, document, notification, payment, review, service, upload, user (+ client.ts)
+  api/                   # agency, auth, blog, booking (create/update status), category, service (+ client.ts)
   components/
-    ui/                  # Avatar, Badge, BottomSheet, Button, Card, Chip, EmptyState, Header, Input, RatingStars, Screen, SearchBar, Skeleton
+    ui/                  # Avatar, Badge, BottomSheet, Button, Chip, EmptyState, Header, Input, RatingStars, Screen, SearchBar, Skeleton
     service/ agency/     # ServiceCard, CategoryCard, AgencyCard
   config/env.ts          # API base URL
   context/AuthContext.tsx
-  hooks/                 # useApi, useBooking, useDebounce, usePagination, usePaginatedList
+  hooks/                 # useApi, useBooking, useDebounce, usePaginatedList
   lib/                   # storage.ts (token storage), theme.ts (colors), utils.ts
   navigation/            # RootNavigator, TabNavigator, types.ts (typed params)
   screens/
@@ -85,11 +86,45 @@ ios/  android/           # native projects
 
 ## Current scope vs. backend
 
-Implemented UI: browse services/agencies/blogs, detail pages, search/filter, auth flows, account tab. The API layer already covers bookings, payments, reviews, chats, documents, uploads and notifications, but **no screens use them yet** (no booking flow, dashboard, messages, documents UI). `useBooking` hook exists. Role dashboards (AGENCY/ADMIN) exist only on the web frontend.
+Implemented UI: browse services/agencies/blogs, detail pages, search/filter, auth flows, account tab. The API layer only contains what the screens call (plus create/cancel booking in `useBooking`); the "Request to book" button currently shows a coming-soon notice. Unused API modules (admin, chat, documents, notifications, payments, reviews, uploads, user) were removed and can be re-added from the backend routes when those screens are built. Role dashboards (AGENCY/ADMIN) exist only on the web frontend.
 
 ## Gotchas
 
+- iOS `Info.plist` has an empty `NSLocationWhenInUseUsageDescription`; no location feature exists.
 - Dev builds hit production data; be careful with register/login test accounts.
-- `README.md` is the unmodified RN template and says nothing about Dayfuna.
 - `.gitignore` should keep `ios/Pods`, `ios/build`, `android/build` and `vendor/bundle` out of git — verify before committing.
 - Git identity for commits/pushes is `saikat100` — no Claude attribution.
+
+## Brand & copy guide
+
+Dayfuna (dayfuna.com) is an Airbnb-style marketplace for stays and travel in Bangladesh. Guests book apartments, houses, hotel rooms and travel packages from verified hosts and agencies; admins run the platform.
+
+- Tagline: "Stays and trips, booked with verified hosts."
+- Hero heading: "Find your next stay or trip"
+- Meta description: "Book apartments, houses, hotels and travel packages from verified hosts and agencies in Bangladesh."
+- Tone: plain, warm, specific. Sentence case for UI text. Buttons name their action ("Request to book", "Search stays"). Errors name the problem and the recovery.
+
+| Use this | Never use that (in guest/host-facing UI) |
+|---|---|
+| listing | service, offering |
+| host (individual hosts register as an agency) | agency, vendor, provider |
+| guest | client, customer |
+| stay, trip | job, order |
+| booking request | appointment |
+| check-in / check-out, per night | schedule, session |
+| Sign in / Sign out | Login / Log out |
+
+Internal names (`Service`, `Agency`, route names `Services`, `Agencies`, `/services` API) stay as they are; only visible labels change (tabs read "Listings" and "Hosts").
+
+Categories: Apartment Rental, House Rental, Hotel Booking, Travel Packages (come from the API; icons mapped in `components/service/CategoryCard.tsx`).
+
+Roles: USER = Guest, AGENCY = Host/Agency ("Host dashboard"), ADMIN = Admin.
+
+Exists (web/backend): date-range availability calendar, guest count, nightly price + cleaning fee, amenities, house rules, cancellation policy, host-blocked dates, host confirms the request.
+Does not exist: instant book, online payment, map tiles, automated refunds, invented statistics, testimonials or awards. In the mobile app, booking, messages, notifications and dashboards are not built yet ("Coming soon").
+
+Copy lives in: `src/screens/public/HomeScreen.tsx` (hero, how it works), `src/screens/auth/*` (auth text, role cards), `src/screens/public/*` (list, detail, account, empty states), `src/components/service/CategoryCard.tsx`, `src/navigation/TabNavigator.tsx` (tab labels), `src/lib/utils.ts` (currency; BDT by default), `app.json` and `android/.../strings.xml` (app name).
+
+## Dead-code policy
+
+Check with `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` and `npx -y knip`; verify each finding with grep before deleting. Knip still lists native-only packages (`react-native-image-picker`, `@react-native-documents/picker`, `react-native-edge-to-edge`) and babel packages; they are kept on purpose because removing them changes the native build.

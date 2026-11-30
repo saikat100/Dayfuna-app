@@ -68,10 +68,10 @@ export default function ResetPasswordScreen({ navigation, route }: RootStackScre
           </View>
           <Text className="text-2xl font-bold text-slate-900 mb-2 text-center">Password reset</Text>
           <Text className="text-sm text-slate-500 text-center leading-relaxed">
-            Your password has been changed successfully. You can now log in with your new password.
+            Your password has been changed successfully. You can now sign in with your new password.
           </Text>
           <Button size="lg" fullWidth className="mt-8" leftIcon={<ArrowLeft size={16} color="#fff" />} onPress={() => navigation.navigate('Login')}>
-            Back to Login
+            Back to sign in
           </Button>
         </View>
       </Screen>

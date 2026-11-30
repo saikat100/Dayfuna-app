@@ -21,7 +21,7 @@ import type { RootStackScreenProps } from '../../navigation/types';
 const PRICE_TYPE_LABEL: Record<PriceType, string> = {
   FIXED: 'Fixed price',
   HOURLY: 'Per hour',
-  CUSTOM: 'Custom quote',
+  CUSTOM: 'Custom price',
   STARTING_FROM: 'Starting from',
   PER_PERSON: 'Per person',
   NEGOTIABLE: 'Negotiable',
@@ -46,7 +46,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
     if (!service) return;
     // Booking flow (documents, payment, confirmation) lands in the next pass —
     // for now, be upfront rather than faking a working checkout.
-    Alert.alert('Coming soon', 'Booking is being built in the next update. Thanks for your patience!');
+    Alert.alert('Coming soon', 'Booking requests are not available in the app yet. Please use dayfuna.com to request this booking.');
     void createBooking;
   };
 
@@ -66,9 +66,9 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
       <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-slate-500 text-center mb-4">{error ?? 'Service not found.'}</Text>
+          <Text className="text-slate-500 text-center mb-4">{error ?? 'We could not find this listing. It may have been removed.'}</Text>
           <Button variant="outline" onPress={() => navigation.goBack()}>
-            Go Back
+            Go back
           </Button>
         </View>
       </Screen>
@@ -77,7 +77,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
 
   const TABS: { id: Tab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
-    { id: 'requirements', label: 'Requirements' },
+    { id: 'requirements', label: 'Good to know' },
     { id: 'reviews', label: `Reviews (${service.totalReviews})` },
   ];
 
@@ -89,7 +89,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
             <Image source={{ uri: service.thumbnail }} className="w-full h-full" resizeMode="cover" />
           ) : (
             <LinearGradient colors={gradients.brand} className="w-full h-full items-center justify-center">
-              <Text className="text-white/30 text-7xl font-black">{service.agency?.name?.charAt(0).toUpperCase() ?? 'S'}</Text>
+              <Text className="text-white/30 text-7xl font-black">{service.agency?.name?.charAt(0).toUpperCase() ?? 'D'}</Text>
             </LinearGradient>
           )}
           <Header variant="overlay" onBack={() => navigation.goBack()} />
@@ -177,7 +177,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
                   <Text className="text-slate-600 leading-relaxed text-sm">{service.description}</Text>
                   {service.features && service.features.length > 0 ? (
                     <View className="gap-2.5">
-                      <Text className="text-sm font-bold text-slate-900">What&apos;s Included</Text>
+                      <Text className="text-sm font-bold text-slate-900">What&apos;s included</Text>
                       {service.features.map((f, i) => (
                         <View key={i} className="flex-row items-start gap-2.5">
                           <View className="w-5 h-5 rounded-full bg-emerald-100 items-center justify-center mt-0.5">
@@ -193,7 +193,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
 
               {activeTab === 'requirements' ? (
                 <View className="gap-3">
-                  <Text className="text-xs text-slate-500 mb-1">Please have the following ready before booking.</Text>
+                  <Text className="text-xs text-slate-500 mb-1">Please read these before you book.</Text>
                   {service.requirements && service.requirements.length > 0 ? (
                     service.requirements.map((r, i) => (
                       <View key={i} className="flex-row items-start gap-2.5">
@@ -204,7 +204,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
                       </View>
                     ))
                   ) : (
-                    <Text className="text-slate-400 text-sm">No specific requirements listed.</Text>
+                    <Text className="text-slate-400 text-sm">No extra notes from the host.</Text>
                   )}
                 </View>
               ) : null}
@@ -213,7 +213,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
                 service.totalReviews === 0 ? (
                   <View className="items-center py-8">
                     <Star size={32} color={colors.slate[200]} />
-                    <Text className="text-sm text-slate-400 mt-3">No reviews yet. Be the first to book!</Text>
+                    <Text className="text-sm text-slate-400 mt-3">No reviews yet.</Text>
                   </View>
                 ) : (
                   <View className="items-center bg-slate-50 rounded-xl p-4">
@@ -245,7 +245,7 @@ export default function ServiceDetailScreen({ navigation, route }: RootStackScre
           <Text className="text-[11px] text-slate-400">{PRICE_TYPE_LABEL[service.priceType]}</Text>
         </View>
         <Button size="lg" onPress={handleBook} isLoading={bookingLoading}>
-          Book This Service
+          Request to book
         </Button>
       </View>
     </Screen>

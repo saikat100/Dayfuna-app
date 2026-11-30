@@ -58,7 +58,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
       <Screen edges={['bottom', 'left', 'right']}>
         <Header onBack={() => navigation.goBack()} />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-slate-500 text-center mb-4">{error ?? 'Agency not found.'}</Text>
+          <Text className="text-slate-500 text-center mb-4">{error ?? 'We could not find this host. They may no longer be listed.'}</Text>
           <Button variant="outline" onPress={() => navigation.goBack()}>
             Go Back
           </Button>
@@ -69,7 +69,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
 
   const location = [agency.city, agency.country].filter(Boolean).join(', ');
   const TABS: { id: Tab; label: string }[] = [
-    { id: 'services', label: 'Services' },
+    { id: 'services', label: 'Listings' },
     { id: 'reviews', label: `Reviews (${agency.totalReviews})` },
     { id: 'about', label: 'About' },
   ];
@@ -118,7 +118,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
             <StatItem label="Bookings" value={agency.totalBookings} icon={Briefcase} />
             <StatItem label="Rating" value={agency.rating.toFixed(1)} icon={Star} />
             <StatItem label="Reviews" value={agency.totalReviews} icon={MessageSquare} />
-            <StatItem label="Services" value={services.length} icon={Building2} />
+            <StatItem label="Listings" value={services.length} icon={Building2} />
           </View>
 
           <View className="flex-row border-b border-slate-200 mb-5">
@@ -146,7 +146,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
             ) : (
               <View className="items-center py-16">
                 <Building2 size={28} color={colors.slate[200]} />
-                <Text className="text-sm text-slate-400 mt-3">No services listed yet.</Text>
+                <Text className="text-sm text-slate-400 mt-3">No listings yet.</Text>
               </View>
             )
           ) : null}
@@ -175,7 +175,7 @@ export default function AgencyProfileScreen({ navigation, route }: RootStackScre
               <View className="bg-white rounded-2xl border border-slate-100 p-5 gap-3">
                 <Text className="text-sm font-bold text-slate-900">About {agency.name}</Text>
                 <Text className="text-sm text-slate-600 leading-relaxed">
-                  {agency.description || 'No description provided.'}
+                  {agency.description || 'This host has not added a description yet.'}
                 </Text>
                 {agency.address ? (
                   <View className="flex-row items-start gap-2 pt-2 border-t border-slate-100">

@@ -37,17 +37,3 @@ export const getServiceBySlug = async (slug: string): Promise<Service> => {
   const res = await apiClient.get<{ data: Service }>(`/services/slug/${slug}`);
   return res.data.data;
 };
-
-export const createService = async (data: Partial<Service>): Promise<Service> => {
-  const res = await apiClient.post('/services', data);
-  return res.data?.data;
-};
-
-export const updateService = async (id: number, data: Partial<Service>): Promise<Service> => {
-  const res = await apiClient.put(`/services/${id}`, data);
-  return res.data?.data;
-};
-
-export const deleteService = async (id: number): Promise<void> => {
-  await apiClient.delete(`/services/${id}`);
-};

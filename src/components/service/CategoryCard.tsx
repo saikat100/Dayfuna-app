@@ -2,15 +2,9 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import {
   Briefcase,
-  Compass,
-  GraduationCap,
-  Globe,
   Hotel,
   House,
-  Languages,
   Plane,
-  Scale,
-  ShieldCheck,
 } from 'lucide-react-native';
 import { colors } from '../../lib/theme';
 import { cn } from '../../lib/utils';
@@ -29,16 +23,10 @@ interface CategoryConfig {
 }
 
 const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
-  'visa processing': { Icon: Globe, bg: 'bg-indigo-50', iconColor: colors.primary[500] },
   'apartment rental': { Icon: House, bg: 'bg-blue-50', iconColor: '#3b82f6' },
   'house rental': { Icon: House, bg: 'bg-sky-50', iconColor: '#0ea5e9' },
   'hotel booking': { Icon: Hotel, bg: 'bg-violet-50', iconColor: '#8b5cf6' },
-  'university application': { Icon: GraduationCap, bg: 'bg-emerald-50', iconColor: colors.emerald[500] },
-  'legal support': { Icon: Scale, bg: 'bg-amber-50', iconColor: colors.amber[500] },
   'travel packages': { Icon: Plane, bg: 'bg-rose-50', iconColor: '#f43f5e' },
-  'document translation': { Icon: Languages, bg: 'bg-cyan-50', iconColor: colors.cyan[500] },
-  'immigration consultation': { Icon: Compass, bg: 'bg-purple-50', iconColor: '#a855f7' },
-  'health insurance': { Icon: ShieldCheck, bg: 'bg-teal-50', iconColor: '#14b8a6' },
 };
 
 const DEFAULT_CONFIG: CategoryConfig = { Icon: Briefcase, bg: 'bg-slate-50', iconColor: colors.slate[500] };
@@ -63,7 +51,7 @@ export function CategoryCard({ category, onPress, width }: CategoryCardProps) {
         {category.name}
       </Text>
       <Text className="text-[11px] text-slate-500">
-        {count} {count === 1 ? 'service' : 'services'}
+        {count} {count === 1 ? 'listing' : 'listings'}
       </Text>
     </Pressable>
   );

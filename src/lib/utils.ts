@@ -5,57 +5,27 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-// Backend Decimal fields (price, totalAmount, ...) are JSON-serialized as
-// strings — coerce defensively regardless of the declared TS type.
-export function formatCurrency(amount: number | string, currency = 'USD'): string {
-  const value = typeof amount === 'string' ? parseFloat(amount) : amount;
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(
-    Number.isFinite(value) ? value : 0,
-  );
+const currencyPrefix: Record<string, string> = { BDT: 'BDT', USD: '$', EUR: '€', GBP: '£', INR: '₹' };
+
+// Backend Decimal fields arrive as strings, so coerce defensively.
+// Matches the web app: BDT reads "BDT 12,500", USD "$1,250".
+export function formatCurrency(amount: number | string, currency = 'BDT'): string {
+  const code = (currency || 'BDT').toUpperCase();
+  const parsed = typeof amount === 'string' ? parseFloat(amount) : amount;
+  const value = Number.isFinite(parsed) ? parsed : 0;
+  const hasFraction = Math.abs(value % 1) > 0.004;
+  const num = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(value);
+  const prefix = currencyPrefix[code] ?? code;
+  return prefix.length === 1 ? `${prefix}${num}` : `${prefix} ${num}`;
 }
 
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).format(
     new Date(date),
   );
-}
-
-export function formatDateTime(date: string | Date): string {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(date));
-}
-
-export function formatRelativeTime(date: string | Date): string {
-  const now = Date.now();
-  const then = new Date(date).getTime();
-  const diffSec = Math.round((then - now) / 1000);
-  const abs = Math.abs(diffSec);
-
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 31536000],
-    ['month', 2592000],
-    ['week', 604800],
-    ['day', 86400],
-    ['hour', 3600],
-    ['minute', 60],
-  ];
-
-  for (const [unit, secs] of units) {
-    if (abs >= secs) {
-      const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-      return rtf.format(Math.round(diffSec / secs), unit);
-    }
-  }
-  return 'just now';
-}
-
-export function truncate(str: string, length: number): string {
-  return str.length > length ? str.substring(0, length) + '...' : str;
 }
 
 export function getInitials(name: string): string {

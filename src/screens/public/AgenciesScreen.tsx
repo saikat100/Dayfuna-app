@@ -26,8 +26,8 @@ export default function AgenciesScreen({ navigation }: TabScreenProps<'Agencies'
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-slate-50">
       <View className="px-5 pt-4 pb-3 gap-3">
-        <Text className="text-2xl font-extrabold text-slate-900">Agencies</Text>
-        <SearchBar value={search} onChangeText={setSearch} onClear={() => setSearch('')} placeholder="Search agencies..." />
+        <Text className="text-2xl font-extrabold text-slate-900">Hosts</Text>
+        <SearchBar value={search} onChangeText={setSearch} onClear={() => setSearch('')} placeholder="Search hosts" />
         <View className="flex-row">
           <Chip
             label="Verified only"
@@ -54,8 +54,8 @@ export default function AgenciesScreen({ navigation }: TabScreenProps<'Agencies'
           ListEmptyComponent={
             <EmptyState
               icon={<Building2 size={28} color={colors.slate[300]} />}
-              title="No agencies found"
-              subtitle={error ?? 'Try a different search term.'}
+              title="No hosts found"
+              subtitle={error ?? 'Try a different name or clear the verified filter.'}
             />
           }
           ListFooterComponent={loadingMore ? <Skeleton className="h-52 rounded-2xl" /> : undefined}
