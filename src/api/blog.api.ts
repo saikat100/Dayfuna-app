@@ -1,8 +1,7 @@
-import apiClient from './client';
-import type { Blog, PaginatedResponse } from '../types';
+import { request, requestPage } from './client';
+import type { Blog, PageParams, Paginated } from '../types';
 
-export const getBlogBySlug = (slug: string) =>
-  apiClient.get<{ data: Blog }>(`/blogs/${slug}`).then(r => r.data.data);
+export const getBlogs = (params: PageParams = {}): Promise<Paginated<Blog>> =>
+  requestPage<Blog>({ method: 'GET', url: '/blogs', params });
 
-export const getBlogs = (params: { page?: number; limit?: number } = {}) =>
-  apiClient.get<PaginatedResponse<Blog>>('/blogs', { params }).then(r => r.data);
+export const getBlogBySlug = (slug: string) => request<Blog>({ method: 'GET', url: `/blogs/${encodeURIComponent(slug)}` });

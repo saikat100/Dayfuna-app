@@ -1,142 +1,97 @@
-import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { useForm, Controller } from 'react-hook-form';
+import React, { useRef, useState } from 'react';
+import { View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { CircleAlert, Eye, EyeOff, Lock, Mail } from 'lucide-react-native';
+import { useForm } from 'react-hook-form';
+import { Lock, Mail } from 'lucide-react-native';
+import { AuthLayout } from '../../components/auth/AuthLayout';
+import { FormAlert } from '../../components/auth/FormAlert';
+import { FormField } from '../../components/auth/FormField';
+import { mapAuthError } from '../../components/auth/authErrors';
+import { loginSchema, type LoginForm } from '../../components/auth/schemas';
+import { Button, Pressable, Text, type TextInputHandle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
-import { Screen } from '../../components/ui/Screen';
-import { Header } from '../../components/ui/Header';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
-import { colors } from '../../lib/theme';
+import { haptic } from '../../lib/haptics';
 import type { RootStackScreenProps } from '../../navigation/types';
 
-const loginSchema = z.object({
-  email: z.email('Enter a valid email address'),
-  password: z.string().min(1, 'Enter your password'),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
-
-export default function LoginScreen({ navigation }: RootStackScreenProps<'Login'>) {
+export function LoginScreen({ navigation, route }: RootStackScreenProps<'Login'>) {
   const { login } = useAuth();
-  const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const passwordRef = useRef<TextInputHandle>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const { control, handleSubmit, setError, formState } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({ resolver: zodResolver(loginSchema) });
-
-  const onSubmit = async (data: LoginFormData) => {
+  const submitForm = handleSubmit(async values => {
     setFormError(null);
-    setSubmitting(true);
     try {
-      await login(data.email, data.password);
-      navigation.goBack();
-    } catch (err: any) {
-      if (err?.status === 401 || err?.status === 404) {
-        setFormError('Invalid email or password.');
-      } else {
-        setFormError(err?.message ?? 'Could not sign in. Check your connection and try again.');
-      }
-    } finally {
-      setSubmitting(false);
+      await login(values.email.trim().toLowerCase(), values.password);
+      haptic('success');
+      // The auth modal group unmounts on success and reveals the screen underneath.
+    } catch (e) {
+      haptic('error');
+      const failure = mapAuthError(e, 'login', ['email', 'password']);
+      Object.entries(failure.fields).forEach(([name, message]) => setError(name as keyof LoginForm, { message }));
+      setFormError(failure.form ?? null);
     }
+  });
+  const onSubmit = () => {
+    submitForm();
   };
 
   return (
-    <Screen edges={['bottom', 'left', 'right']}>
-      <Header onBack={() => navigation.goBack()} />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pt-4 pb-10">
-          <Text className="text-2xl font-bold text-slate-900">Welcome back</Text>
-          <Text className="text-sm text-slate-500 mt-1 mb-8">Sign in to your Dayfuna account</Text>
-
-          <View className="gap-4">
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Email address"
-                  placeholder="you@example.com"
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  autoComplete="email"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.email?.message}
-                  leftIcon={<Mail size={16} color={colors.slate[400]} />}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Password"
-                  placeholder="••••••••"
-                  secureTextEntry={!showPassword}
-                  autoComplete="password"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.password?.message}
-                  leftIcon={<Lock size={16} color={colors.slate[400]} />}
-                  rightIcon={
-                    <Button
-                      variant="ghostNeutral"
-                      size="iconSm"
-                      onPress={() => setShowPassword(v => !v)}
-                      className="h-7 w-7"
-                      leftIcon={
-                        showPassword ? (
-                          <EyeOff size={16} color={colors.slate[500]} />
-                        ) : (
-                          <Eye size={16} color={colors.slate[500]} />
-                        )
-                      }
-                    />
-                  }
-                />
-              )}
-            />
-
-            <Button
-              variant="link"
-              size="sm"
-              className="self-end -mt-2"
-              onPress={() => navigation.navigate('ForgotPassword')}>
-              Forgot password?
-            </Button>
-
-            {formError ? (
-              <View className="flex-row items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                <CircleAlert size={16} color={colors.red[500]} />
-                <Text className="flex-1 text-sm text-red-700">{formError}</Text>
-              </View>
-            ) : null}
-
-            <Button size="lg" isLoading={submitting} onPress={() => handleSubmit(onSubmit)()} className="mt-2">
-              Sign in
-            </Button>
-          </View>
-
-          <View className="flex-row justify-center mt-8">
-            <Text className="text-sm text-slate-500">Don&apos;t have an account? </Text>
-            <Button variant="link" size="sm" className="p-0 h-auto" onPress={() => navigation.navigate('Register')}>
-              Create one
-            </Button>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to see your trips, messages and saved stays."
+      footer={
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Text variant="body" color="textMuted">
+            New to Dayfuna?
+          </Text>
+          <Button title="Create an account" variant="ghost" style={{ alignSelf: 'center' }} onPress={() => navigation.navigate('Register')} />
+        </View>
+      }>
+      {route.params?.reason ? <FormAlert tone="info" message={route.params.reason} /> : null}
+      <FormAlert message={formError} />
+      <FormField
+        control={control}
+        name="email"
+        label="Email"
+        icon={Mail}
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="username"
+        returnKeyType="next"
+        blurOnSubmit={false}
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        onChangeValue={() => setFormError(null)}
+      />
+      <FormField
+        control={control}
+        name="password"
+        label="Password"
+        icon={Lock}
+        password
+        inputRef={passwordRef}
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
+        onChangeValue={() => setFormError(null)}
+      />
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Forgot password?"
+        onPress={() => navigation.navigate('ForgotPassword')}
+        style={{ alignSelf: 'flex-end', minHeight: 44, justifyContent: 'center', marginTop: -8 }}>
+        <Text variant="label" color="primary" weight="bold">
+          Forgot password?
+        </Text>
+      </Pressable>
+      <Button title="Sign in" size="lg" fullWidth loading={formState.isSubmitting} onPress={onSubmit} />
+    </AuthLayout>
   );
 }

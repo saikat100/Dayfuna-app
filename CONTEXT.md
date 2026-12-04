@@ -27,7 +27,7 @@ Sister business: **GlobeAdmit** (study-abroad services: visa, university applica
 
 ## Naming quirk
 
-The project was created from the RN template as `AwesomeApp`. `app.json` has `name: "AwesomeApp"`, `displayName: "Dayfuna"`, and the native projects are `ios/AwesomeApp*` and `android/`. `package.json` name is also `AwesomeApp`. Do not rename the `name` field without updating native projects.
+The project started as the RN template `AwesomeApp` and was fully renamed to **Dayfuna**: iOS project/target/scheme `Dayfuna` (`ios/Dayfuna*`), bundle id and Android applicationId/namespace `com.dayfuna.app` (Kotlin package `com.dayfuna.app`), `app.json` name `Dayfuna`, `package.json` name `dayfuna`. The registered RN component name must stay equal to `app.json` `name` (AppDelegate.swift and MainActivity.kt use "Dayfuna").
 
 ## Stack
 
@@ -46,7 +46,7 @@ React Native 0.87, React 19.2, TypeScript 6, React Navigation 7 (native-stack + 
 
 ## Backend connection
 
-`src/config/env.ts`: `API_BASE_URL = 'https://dayfuna.com/api/v1'` — dev and prod both hit the **live** API (there is no local backend wired in). Change this constant to point at a local server (on a real device use the machine's LAN IP; the Android emulator uses `10.0.2.2`; `localhost` won't work).
+`src/config/env.ts`: dev (`__DEV__`) uses a local backend (iOS simulator `http://localhost:8000/api/v1`, Android emulator `http://10.0.2.2:8000/api/v1`, set `DEV_API_HOST` for a physical device); release uses `https://dayfuna.com/api/v1`.
 
 ## Layout
 
@@ -128,3 +128,6 @@ Copy lives in: `src/screens/public/HomeScreen.tsx` (hero, how it works), `src/sc
 ## Dead-code policy
 
 Check with `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` and `npx -y knip`; verify each finding with grep before deleting. Knip still lists native-only packages (`react-native-image-picker`, `@react-native-documents/picker`, `react-native-edge-to-edge`) and babel packages; they are kept on purpose because removing them changes the native build.
+
+
+> Update (foundation rebuild): the Layout, Auth and Navigation sections above describe the OLD app. Current structure, shared components, API layer, tokens and navigation are documented in `MOBILE.md` ("Foundation API"). Tokens now live in Keychain/Keystore (`react-native-keychain`), not AsyncStorage.

@@ -1,32 +1,38 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Inbox, type LucideIcon } from 'lucide-react-native';
+import { useTheme } from '../../theme';
 import { Button } from './Button';
-import { cn } from '../../lib/utils';
+import { Text } from './Text';
 
-interface EmptyStateProps {
-  icon?: React.ReactNode;
+export interface EmptyStateProps {
   title: string;
-  subtitle?: string;
+  /** One plain sentence on what to do next. */
+  message?: string;
+  icon?: LucideIcon;
+  /** Primary recovery action ("Search stays"). */
   actionLabel?: string;
   onAction?: () => void;
-  className?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function EmptyState({ icon, title, subtitle, actionLabel, onAction, className }: EmptyStateProps) {
+export function EmptyState({ title, message, icon: Icon = Inbox, actionLabel, onAction, style }: EmptyStateProps) {
+  const { colors } = useTheme();
   return (
-    <View className={cn('items-center justify-center py-20 px-8', className)}>
-      {icon ? (
-        <View className="w-20 h-20 rounded-2xl bg-slate-100 items-center justify-center mb-5">{icon}</View>
+    <View accessible={false} style={[{ alignItems: 'center', paddingHorizontal: 32, paddingVertical: 48, gap: 12 }, style]}>
+      <View
+        style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon size={32} color={colors.primary} strokeWidth={1.75} />
+      </View>
+      <Text variant="heading" align="center" accessibilityRole="header">
+        {title}
+      </Text>
+      {message ? (
+        <Text variant="body" color="textMuted" align="center">
+          {message}
+        </Text>
       ) : null}
-      <Text className="text-base font-bold text-slate-800 mb-1.5 text-center">{title}</Text>
-      {subtitle ? (
-        <Text className="text-sm text-slate-500 text-center leading-relaxed mb-5">{subtitle}</Text>
-      ) : null}
-      {actionLabel && onAction ? (
-        <Button variant="outline" onPress={onAction}>
-          {actionLabel}
-        </Button>
-      ) : null}
+      {actionLabel && onAction ? <Button title={actionLabel} onPress={onAction} style={{ marginTop: 8, alignSelf: 'center' }} /> : null}
     </View>
   );
 }

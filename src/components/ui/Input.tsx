@@ -1,48 +1,131 @@
-import React, { forwardRef, useState } from 'react';
-import { Text, TextInput, TextInputProps, View } from 'react-native';
-import { cn } from '../../lib/utils';
-import { colors } from '../../lib/theme';
+import React, { forwardRef, useCallback, useState } from 'react';
+import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
+import { fonts, typeScale, useTheme } from '../../theme';
+import { IconButton } from './IconButton';
+import { Text } from './Text';
 
-interface InputProps extends TextInputProps {
-  label?: string;
-  error?: string;
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
-  containerClassName?: string;
+export interface InputProps extends Omit<TextInputProps, 'style'> {
+  /** Always-visible label above the field (also the accessibility label). */
+  label: string;
+  /** Error message; turns the border vermilion and is announced. */
+  error?: string | null;
+  /** Helper line under the field when there is no error. */
+  hint?: string;
+  /** Leading icon. */
+  icon?: LucideIcon;
+  /** Adds a show/hide toggle and sets `secureTextEntry`. */
+  password?: boolean;
+  /** Content on the right (unit text, clear button). */
+  right?: React.ReactNode;
+  containerStyle?: StyleProp<ViewStyle>;
+  /** Used by TextArea. */
+  multilineHeight?: number;
 }
 
-export const Input = forwardRef<React.ComponentRef<typeof TextInput>, InputProps>(
-  ({ label, error, leftIcon, rightIcon, containerClassName, className, style, onFocus, onBlur, ...rest }, ref) => {
-    const [focused, setFocused] = useState(false);
-    return (
-      <View className={cn('gap-1.5', containerClassName)}>
-        {label ? <Text className="text-sm font-medium text-slate-700">{label}</Text> : null}
-        <View
-          className={cn(
-            'flex-row items-center rounded-xl border bg-white px-3.5 h-12',
-            error ? 'border-red-400' : focused ? 'border-primary-500' : 'border-slate-200',
-          )}>
-          {leftIcon}
-          <TextInput
-            ref={ref}
-            className={cn('flex-1 text-[15px] text-slate-900', leftIcon && 'ml-2', rightIcon && 'mr-2', className)}
-            placeholderTextColor={colors.slate[400]}
-            style={style}
-            onFocus={e => {
-              setFocused(true);
-              onFocus?.(e);
-            }}
-            onBlur={e => {
-              setFocused(false);
-              onBlur?.(e);
-            }}
-            {...rest}
+export type TextInputHandle = React.ComponentRef<typeof TextInput>;
+
+export const Input = forwardRef<TextInputHandle, InputProps>(function InputField(
+  { label, error, hint, icon: Icon, password, right, containerStyle, multilineHeight, onFocus, onBlur, editable = true, ...rest },
+  ref,
+) {
+  const { colors, radius, minTouch } = useTheme();
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(true);
+
+  const handleFocus = useCallback<NonNullable<TextInputProps['onFocus']>>(
+    e => {
+      setFocused(true);
+      onFocus?.(e);
+    },
+    [onFocus],
+  );
+  const handleBlur = useCallback<NonNullable<TextInputProps['onBlur']>>(
+    e => {
+      setFocused(false);
+      onBlur?.(e);
+    },
+    [onBlur],
+  );
+
+  const borderColor = error ? colors.danger : focused ? colors.primary : colors.borderStrong;
+  const helper = error ?? hint;
+
+  return (
+    <View style={containerStyle}>
+      <Text variant="label" color={error ? 'danger' : 'text'} style={styles.label}>
+        {label}
+      </Text>
+      <View
+        style={[
+          styles.field,
+          {
+            minHeight: Math.max(52, minTouch),
+            borderColor,
+            borderWidth: focused || error ? 2 : 1.5,
+            borderRadius: radius.lg,
+            backgroundColor: editable ? colors.surface : colors.surfaceMuted,
+            alignItems: multilineHeight ? 'flex-start' : 'center',
+          },
+        ]}>
+        {Icon ? <Icon size={20} color={colors.textSubtle} style={multilineHeight ? styles.iconTop : undefined} /> : null}
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={helper}
+          editable={editable}
+          placeholderTextColor={colors.textSubtle}
+          selectionColor={colors.primary}
+          cursorColor={colors.primary}
+          secureTextEntry={password ? hidden : rest.secureTextEntry}
+          autoCapitalize={password ? 'none' : rest.autoCapitalize}
+          autoCorrect={password ? false : rest.autoCorrect}
+          allowFontScaling
+          maxFontSizeMultiplier={1.4}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          style={[
+            styles.input,
+            {
+              color: colors.text,
+              fontFamily: fonts.body,
+              fontSize: typeScale.body.fontSize,
+              minHeight: multilineHeight,
+              textAlignVertical: multilineHeight ? 'top' : 'center',
+            },
+          ]}
+          {...rest}
+        />
+        {password ? (
+          <IconButton
+            icon={hidden ? Eye : EyeOff}
+            size={20}
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+            onPress={() => setHidden(h => !h)}
+            style={styles.toggle}
           />
-          {rightIcon}
-        </View>
-        {error ? <Text className="text-xs text-red-600 mt-0.5">{error}</Text> : null}
+        ) : (
+          right
+        )}
       </View>
-    );
-  },
-);
-Input.displayName = 'Input';
+      {helper ? (
+        <Text
+          variant="caption"
+          color={error ? 'danger' : 'textMuted'}
+          style={styles.helper}
+          accessibilityLiveRegion={error ? 'polite' : 'none'}>
+          {helper}
+        </Text>
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  label: { marginBottom: 6 },
+  field: { flexDirection: 'row', paddingHorizontal: 14, gap: 10 },
+  input: { flex: 1, paddingVertical: 12, paddingHorizontal: 0 },
+  iconTop: { marginTop: 14 },
+  toggle: { marginRight: -10 },
+  helper: { marginTop: 6 },
+});

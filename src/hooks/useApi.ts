@@ -1,48 +1,90 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { toApiError, type ApiError } from '../api/errors';
 
-interface UseApiState<T> {
+export interface UseApiOptions<T> {
+  /** Set false to hold the request (for example until a slug is known). Default true. */
+  enabled?: boolean;
+  /** Seed value shown before the first response. */
+  initialData?: T | null;
+}
+
+export interface UseApiResult<T> {
   data: T | null;
+  error: ApiError | null;
+  /** True during the first load and after `deps` change (no data yet). */
   loading: boolean;
-  error: string | null;
+  /** True during pull-to-refresh; data stays on screen. */
+  refreshing: boolean;
+  /** Reload with the spinner state (retry button). */
+  refetch: () => Promise<void>;
+  /** Reload silently behind existing data (RefreshControl). */
+  refresh: () => Promise<void>;
+  setData: (next: T | null | ((prev: T | null) => T | null)) => void;
 }
 
-interface UseApiReturn<T> extends UseApiState<T> {
-  execute: (...args: any[]) => Promise<T | null>;
-  reset: () => void;
-}
+/**
+ * Query-like fetch hook. Reloads when `deps` change, ignores stale responses,
+ * never sets state after unmount, and exposes `refetch` / `refresh`.
+ *
+ * ```ts
+ * const { data, loading, error, refetch } = useApi(() => serviceApi.getServiceBySlug(slug), [slug]);
+ * if (loading) return <Skeleton />;
+ * if (error) return <ErrorState error={error} onRetry={refetch} />;
+ * ```
+ */
+export function useApi<T>(
+  fetcher: () => Promise<T>,
+  deps: ReadonlyArray<unknown> = [],
+  options: UseApiOptions<T> = {},
+): UseApiResult<T> {
+  const { enabled = true, initialData = null } = options;
+  const [data, setData] = useState<T | null>(initialData);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [loading, setLoading] = useState<boolean>(enabled && initialData == null);
+  const [refreshing, setRefreshing] = useState(false);
 
-export function useApi<T = unknown>(
-  apiFn: (...args: any[]) => Promise<T>,
-  options: { immediate?: boolean; deps?: any[] } = {},
-): UseApiReturn<T> {
-  const [state, setState] = useState<UseApiState<T>>({
-    data: null,
-    loading: options.immediate !== false,
-    error: null,
-  });
-
-  const execute = useCallback(
-    async (...args: any[]): Promise<T | null> => {
-      setState(s => ({ ...s, loading: true, error: null }));
-      try {
-        const data: T = await apiFn(...args);
-        setState({ data, loading: false, error: null });
-        return data;
-      } catch (err: any) {
-        const msg = err?.message || err?.response?.data?.message || 'Something went wrong';
-        setState(s => ({ ...s, loading: false, error: msg }));
-        return null;
-      }
-    },
-    [apiFn],
-  );
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+  const requestId = useRef(0);
+  const mounted = useRef(true);
 
   useEffect(() => {
-    if (options.immediate !== false) execute();
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const run = useCallback(async (mode: 'load' | 'refresh') => {
+    const id = ++requestId.current;
+    if (mode === 'load') setLoading(true);
+    else setRefreshing(true);
+    setError(null);
+    try {
+      const result = await fetcherRef.current();
+      if (mounted.current && id === requestId.current) setData(result);
+    } catch (e) {
+      if (mounted.current && id === requestId.current) setError(toApiError(e));
+    } finally {
+      if (mounted.current && id === requestId.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+    run('load');
+    // `deps` is the caller's dependency list by design.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, options.deps ?? []);
+  }, [enabled, run, ...deps]);
 
-  const reset = () => setState({ data: null, loading: false, error: null });
+  const refetch = useCallback(() => run('load'), [run]);
+  const refresh = useCallback(() => run('refresh'), [run]);
 
-  return { ...state, execute, reset };
+  return { data, error, loading, refreshing, refetch, refresh, setData };
 }

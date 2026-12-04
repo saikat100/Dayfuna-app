@@ -1,89 +1,100 @@
 import React from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { BadgeCheck } from 'lucide-react-native';
-import type { PriceType, Service } from '../../types';
-import { formatCurrency } from '../../lib/utils';
-import { colors, gradients } from '../../lib/theme';
-import { RatingStars } from '../ui/RatingStars';
-import { Button } from '../ui/Button';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { MapPin } from 'lucide-react-native';
+import type { ServiceSummary } from '../../hooks/useFavourites';
+import { spokenCurrency } from '../../lib/format';
+import { PROPERTY_TYPE_LABEL, locationLine, priceUnitLabel } from '../../lib/stay';
+import type { RootStackParamList } from '../../navigation/types';
+import { useTheme } from '../../theme';
+import type { Service } from '../../types';
+import { Badge, Pressable, PriceText, RatingStars, Text } from '../ui';
+import { FavouriteButton } from './FavouriteButton';
+import { ServiceImage } from './ServiceImage';
 
-const PRICE_TYPE_LABEL: Record<PriceType, string> = {
-  FIXED: 'Fixed price',
-  STARTING_FROM: 'Starting from',
-  PER_PERSON: 'Per person',
-  NEGOTIABLE: 'Negotiable',
-  HOURLY: 'Per hour',
-  CUSTOM: 'Custom price',
-};
+export type ServiceCardVariant = 'list' | 'grid' | 'compact';
 
-interface ServiceCardProps {
-  service: Service;
-  onPress: () => void;
-  className?: string;
-  width?: number;
+export interface ServiceCardProps {
+  service: Service | ServiceSummary;
+  /** `list` full-width result card, `grid` tablet column card, `compact` fixed-width card for horizontal rails. */
+  variant?: ServiceCardVariant;
+  /** Replaces the default "open the listing" navigation. */
+  onPress?: () => void;
+  /** Hide the heart (for example on the favourites screen if it adds its own control). */
+  hideFavourite?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function ServiceCard({ service, onPress, width }: ServiceCardProps) {
-  const agencyInitial = service.agency?.name?.charAt(0).toUpperCase() ?? 'A';
+export const COMPACT_CARD_WIDTH = 252;
+
+/** Listing card used across Explore, Search, Agency profile and Favourites. */
+export function ServiceCard({ service, variant = 'list', onPress, hideFavourite, style }: ServiceCardProps) {
+  const { colors, radius, shadows } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const compact = variant === 'compact';
+  const place = locationLine(service);
+  const featured = 'isFeatured' in service && service.isFeatured;
+  const typeLabel = service.propertyType ? PROPERTY_TYPE_LABEL[service.propertyType] : null;
+  const unit = priceUnitLabel(service.priceType);
+  const reviews = service.totalReviews ?? 0;
+
+  const label = [
+    service.title,
+    typeLabel,
+    place,
+    reviews > 0 ? `rated ${Number(service.rating).toFixed(1)} from ${reviews} ${reviews === 1 ? 'review' : 'reviews'}` : 'no reviews yet',
+    `${spokenCurrency(service.price, service.currency)} ${unit}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={width ? { width } : undefined}
-      className="bg-white rounded-2xl border border-slate-100 overflow-hidden active:opacity-90"
-      // eslint-disable-next-line react-native/no-inline-styles
-      android_ripple={{ color: colors.slate[100] }}>
-      <View className="relative w-full aspect-[16/10]">
-        {service.thumbnail ? (
-          <Image source={{ uri: service.thumbnail }} className="w-full h-full" resizeMode="cover" />
-        ) : (
-          <LinearGradient colors={gradients.brand} className="w-full h-full items-center justify-center">
-            <Text className="text-white/25 text-5xl font-black">{agencyInitial}</Text>
-          </LinearGradient>
-        )}
-        {service.isFeatured ? (
-          <View className="absolute top-2.5 left-2.5 bg-amber-400 rounded-full px-2.5 py-1">
-            <Text className="text-[11px] font-bold text-amber-950">★ Featured</Text>
+    <View
+      style={[
+        {
+          backgroundColor: colors.surface,
+          borderRadius: radius.xl,
+          ...shadows.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+          width: compact ? COMPACT_CARD_WIDTH : undefined,
+        },
+        style,
+      ]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint="Opens the listing"
+        onPress={onPress ?? (() => navigation.navigate('ServiceDetail', { slug: service.slug }))}
+        style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
+        <ServiceImage
+          uri={service.thumbnail}
+          style={{ width: '100%', aspectRatio: compact || variant === 'grid' ? 4 / 3 : 16 / 10 }}
+        />
+        <View style={{ padding: compact ? 12 : 16, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            {typeLabel ? <Badge label={typeLabel} tone="info" size="sm" /> : null}
+            {featured ? <Badge label="Featured" tone="action" size="sm" /> : null}
           </View>
-        ) : null}
-        {service.category ? (
-          <View className="absolute top-2.5 right-2.5 bg-white/90 rounded-full px-2.5 py-1">
-            <Text className="text-[11px] font-semibold text-slate-700" numberOfLines={1}>
-              {service.category.name}
-            </Text>
+          <Text variant={compact ? 'label' : 'subheading'} weight="bold" numberOfLines={2}>
+            {service.title}
+          </Text>
+          {place ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <MapPin size={14} color={colors.textMuted} />
+              <Text variant="caption" color="textMuted" numberOfLines={1} style={{ flex: 1 }}>
+                {place}
+              </Text>
+            </View>
+          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
+            <PriceText amount={service.price} currency={service.currency} unit={unit} variant={compact ? 'label' : 'subheading'} color="text" style={{ flex: 1 }} />
+            {reviews > 0 ? <RatingStars value={Number(service.rating)} count={reviews} compact size={14} /> : null}
           </View>
-        ) : null}
-      </View>
-
-      <View className="p-4 gap-2.5">
-        <Text numberOfLines={2} className="font-bold text-slate-900 text-sm leading-snug">
-          {service.title}
-        </Text>
-
-        {service.agency ? (
-          <View className="flex-row items-center gap-1.5">
-            <Text numberOfLines={1} className="text-xs text-slate-500 font-medium flex-shrink">
-              {service.agency.name}
-            </Text>
-            {service.agency.isVerified ? <BadgeCheck size={13} color={colors.primary[500]} /> : null}
-          </View>
-        ) : null}
-
-        <RatingStars rating={service.rating} reviews={service.totalReviews} showValue />
-
-        <View className="flex-row items-center justify-between pt-2.5 mt-0.5 border-t border-slate-100">
-          <View>
-            <Text className="text-lg font-black text-primary-600 leading-none">
-              {formatCurrency(service.price, service.currency)}
-            </Text>
-            <Text className="text-[10px] text-slate-400 mt-1">{PRICE_TYPE_LABEL[service.priceType]}</Text>
-          </View>
-          <Button size="sm" onPress={onPress}>
-            View
-          </Button>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+      {hideFavourite ? null : <FavouriteButton service={service} style={{ position: 'absolute', top: 8, right: 8 }} />}
+    </View>
   );
 }

@@ -1,39 +1,93 @@
-import apiClient from './client';
-import type { Service } from '../types';
+import { request, requestPage } from './client';
+import type {
+  ISODate,
+  PageParams,
+  Paginated,
+  PropertyType,
+  Service,
+  ServiceAvailability,
+  ServiceBlock,
+  ServiceInput,
+} from '../types';
 
-export interface ServiceQueryParams {
-  page?: number;
-  limit?: number;
+export type ServiceSortBy = 'price' | 'rating' | 'createdAt';
+
+export interface ServiceQueryParams extends PageParams {
+  /** Matches title, city and area. */
   search?: string;
-  categoryId?: string;
-  minPrice?: string;
-  maxPrice?: string;
-  rating?: string;
-  sortBy?: string;
-  sortOrder?: string;
-  featured?: boolean;
+  categoryId?: number;
+  agencyId?: number;
+  city?: string;
+  area?: string;
+  propertyType?: PropertyType;
+  minGuests?: number;
+  bedrooms?: number;
+  /** Comma separated amenity keys; a listing must have all of them. */
+  amenities?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  isFeatured?: boolean;
+  /** Both together exclude listings booked or blocked in that range. */
+  checkIn?: ISODate;
+  checkOut?: ISODate;
+  sortBy?: ServiceSortBy;
+  sortOrder?: 'asc' | 'desc';
 }
 
-export interface PaginatedServices {
-  data: Service[];
-  meta: { total: number; page: number; limit: number; totalPages: number };
+/** Drops undefined/empty values so they never reach the query string. */
+export function cleanParams<T extends object>(params: T): Partial<T> {
+  const out: Record<string, unknown> = {};
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') out[k] = v;
+  });
+  return out as Partial<T>;
 }
 
-export const getServices = async (params: ServiceQueryParams = {}): Promise<PaginatedServices> => {
-  const res = await apiClient.get<PaginatedServices>('/services', { params });
-  return {
-    data: res.data?.data ?? [],
-    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
-  };
-};
+export const getServices = (params: ServiceQueryParams = {}): Promise<Paginated<Service>> =>
+  requestPage<Service>({ method: 'GET', url: '/services', params: cleanParams(params) });
 
 export const getFeaturedServices = async (limit = 6): Promise<Service[]> => {
-  const res = await apiClient.get('/services/featured', { params: { limit } });
-  const d = res.data?.data;
-  return d?.data ?? d ?? [];
+  const d = await request<Service[] | { data: Service[] }>({ method: 'GET', url: '/services/featured', params: { limit } });
+  return Array.isArray(d) ? d : d?.data ?? [];
 };
 
-export const getServiceBySlug = async (slug: string): Promise<Service> => {
-  const res = await apiClient.get<{ data: Service }>(`/services/slug/${slug}`);
-  return res.data.data;
+export const getServiceBySlug = (slug: string) =>
+  request<Service>({ method: 'GET', url: `/services/slug/${encodeURIComponent(slug)}` });
+
+export const getServiceById = (id: number) => request<Service>({ method: 'GET', url: `/services/${id}` });
+
+/** Unavailable nights (bookings + host blocks) between `from` and `to`. */
+export const getServiceAvailability = async (id: number, from: ISODate, to: ISODate): Promise<ServiceAvailability> => {
+  const d = await request<Partial<ServiceAvailability>>({
+    method: 'GET',
+    url: `/services/${id}/availability`,
+    params: { from, to },
+  });
+  return { unavailable: d.unavailable ?? [], minNights: d.minNights ?? 1, maxNights: d.maxNights ?? null };
 };
+
+// ─── Host (AGENCY) ────────────────────────────────────────────────────────────
+
+export const createService = (data: ServiceInput) => request<Service>({ method: 'POST', url: '/services', data });
+
+export const updateService = (id: number, data: ServiceInput) =>
+  request<Service>({ method: 'PATCH', url: `/services/${id}`, data });
+
+export const deleteService = (id: number) => request<unknown>({ method: 'DELETE', url: `/services/${id}` });
+
+/** Host listings: same list endpoint scoped to the host's agency. */
+export const getMyServices = (agencyId: number, params: PageParams = {}) =>
+  requestPage<Service>({ method: 'GET', url: '/services', params: cleanParams({ ...params, agencyId }) });
+
+const dateOnly = (v: string): ISODate => String(v).slice(0, 10);
+
+export const getServiceBlocks = async (id: number): Promise<ServiceBlock[]> => {
+  const rows = await request<ServiceBlock[]>({ method: 'GET', url: `/services/${id}/blocks` });
+  return (rows ?? []).map(b => ({ ...b, startDate: dateOnly(b.startDate), endDate: dateOnly(b.endDate) }));
+};
+
+export const createServiceBlock = (id: number, data: { startDate: ISODate; endDate: ISODate; reason?: string }) =>
+  request<ServiceBlock>({ method: 'POST', url: `/services/${id}/blocks`, data });
+
+export const deleteServiceBlock = (id: number, blockId: number) =>
+  request<unknown>({ method: 'DELETE', url: `/services/${id}/blocks/${blockId}` });

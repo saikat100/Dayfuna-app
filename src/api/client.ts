@@ -1,24 +1,18 @@
-import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL } from '../config/env';
+import axios, { type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
+import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../config/env';
 import { tokenStorage } from '../lib/storage';
+import { ApiError, toApiError } from './errors';
+import type { ApiResponse, Paginated } from '../types';
 
-// ─── Error Type ───────────────────────────────────────────────────────────────
+export { ApiError, toApiError, errorMessage } from './errors';
 
-interface AppError {
-  message: string;
-  status: number;
-  errors?: unknown[];
-}
+// ─── Session-expired event ────────────────────────────────────────────────────
+// RN has no router to redirect from here. AuthContext subscribes and resets.
 
-// ─── Session-expired listener ──────────────────────────────────────────────────
-// The web app hard-redirects to /login on refresh failure. RN has no router
-// to reach from here, so we expose a subscribable event instead — the auth
-// context/navigator listens and clears state / swaps to the auth stack.
+type Listener = () => void;
+let sessionExpiredListeners: Listener[] = [];
 
-type SessionExpiredListener = () => void;
-let sessionExpiredListeners: SessionExpiredListener[] = [];
-
-export function onSessionExpired(listener: SessionExpiredListener): () => void {
+export function onSessionExpired(listener: Listener): () => void {
   sessionExpiredListeners.push(listener);
   return () => {
     sessionExpiredListeners = sessionExpiredListeners.filter(l => l !== listener);
@@ -29,139 +23,113 @@ function emitSessionExpired() {
   sessionExpiredListeners.forEach(l => l());
 }
 
-// ─── Axios Instance ───────────────────────────────────────────────────────────
+// ─── Axios instance ───────────────────────────────────────────────────────────
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 15000,
+  timeout: REQUEST_TIMEOUT_MS,
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
 });
 
-// ─── Request Interceptor ──────────────────────────────────────────────────────
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  const token = await tokenStorage.getAccessToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-apiClient.interceptors.request.use(
-  async (config: InternalAxiosRequestConfig) => {
-    const token = await tokenStorage.getAccessToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error: AxiosError) => Promise.reject(error),
-);
+// ─── Refresh once, queue concurrent requests ─────────────────────────────────
 
-// ─── Refresh Token State ──────────────────────────────────────────────────────
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-let isRefreshing = false;
-let failedRequestQueue: Array<{
-  resolve: (token: string) => void;
-  reject: (error: AppError) => void;
-}> = [];
+let refreshPromise: Promise<string> | null = null;
 
-function processQueue(error: AppError | null, token: string | null = null): void {
-  failedRequestQueue.forEach(({ resolve, reject }) => {
-    if (error) {
-      reject(error);
-    } else if (token) {
-      resolve(token);
-    }
-  });
-  failedRequestQueue = [];
+const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/forgot-password', '/auth/reset-password'];
+
+/**
+ * The backend answers 401 for a missing/expired token and 403 for an invalid
+ * one ("Token is invalid or has expired", "This account is no longer
+ * available"). Other 403s are role checks and must not trigger a refresh.
+ */
+function isAuthFailure(status: number | undefined, message: string): boolean {
+  if (status === 401) return true;
+  return status === 403 && /token|no longer available/i.test(message);
 }
 
-// ─── Response Interceptor ─────────────────────────────────────────────────────
-// The backend's authenticateToken middleware returns 403 (not 401) for a
-// bad/expired Bearer token on the common path, while the global error
-// handler emits 401 for JWT errors bubbling up elsewhere. Treat both as
-// "try a token refresh" signals.
+async function refreshAccessToken(): Promise<string> {
+  const refreshToken = await tokenStorage.getRefreshToken();
+  if (!refreshToken) throw new ApiError('Session expired', { status: 401 });
+  try {
+    // Plain axios (not apiClient) so this call can never recurse into the interceptor.
+    const res = await axios.post<ApiResponse<{ accessToken: string; refreshToken?: string }>>(
+      `${API_BASE_URL}/auth/refresh`,
+      { refreshToken },
+      { timeout: REQUEST_TIMEOUT_MS, headers: { 'Content-Type': 'application/json' } },
+    );
+    const accessToken = res.data.data?.accessToken;
+    if (!accessToken) throw new ApiError('Session expired', { status: 401 });
+    const rotated = res.data.data.refreshToken;
+    if (rotated) await tokenStorage.setTokens(accessToken, rotated);
+    else await tokenStorage.setAccessToken(accessToken);
+    return accessToken;
+  } catch (e) {
+    throw toApiError(e);
+  }
+}
 
 apiClient.interceptors.response.use(
-  (response: AxiosResponse) => response,
-  async (error: AxiosError<{ message?: string; errors?: unknown[] }>) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean;
-    };
+  response => response,
+  async error => {
+    const apiError = toApiError(error);
+    const original = error?.config as RetriableConfig | undefined;
+    const url = original?.url ?? '';
+    const isPublic = PUBLIC_AUTH_PATHS.some(p => url.includes(p));
 
-    const status = error.response?.status;
-    const url = originalRequest?.url ?? '';
-    const isPublicAuthEndpoint =
-      url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh');
-    const isAuthError = status === 401 || status === 403;
+    if (!original || original._retry || isPublic || !isAuthFailure(apiError.status, apiError.message)) {
+      return Promise.reject(apiError);
+    }
+    // Requests sent without a token (guest browsing) have nothing to refresh.
+    if (!original.headers?.Authorization) return Promise.reject(apiError);
 
-    if (isAuthError && originalRequest && !originalRequest._retry && !isPublicAuthEndpoint) {
-      const refreshToken = await tokenStorage.getRefreshToken();
-
-      if (!refreshToken) {
-        await tokenStorage.clearTokens();
-        emitSessionExpired();
-        return Promise.reject(buildAppError(error));
-      }
-
-      if (isRefreshing) {
-        return new Promise<AxiosResponse>((resolve, reject) => {
-          failedRequestQueue.push({
-            resolve: (token: string) => {
-              if (originalRequest.headers) {
-                originalRequest.headers.Authorization = `Bearer ${token}`;
-              }
-              resolve(apiClient(originalRequest));
-            },
-            reject,
-          });
-        });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        const response = await axios.post<{
-          success: boolean;
-          data?: { accessToken: string };
-        }>(
-          `${API_BASE_URL}/auth/refresh`,
-          { refreshToken },
-          { headers: { 'Content-Type': 'application/json' } },
-        );
-
-        const newToken = response.data.data?.accessToken;
-        if (!newToken) throw new Error('No access token returned from refresh');
-
-        await tokenStorage.setAccessToken(newToken);
-
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-        }
-
-        processQueue(null, newToken);
-        return apiClient(originalRequest);
-      } catch (refreshError) {
-        const appErr = buildAppError(
-          refreshError as AxiosError<{ message?: string; errors?: unknown[] }>,
-        );
-        processQueue(appErr, null);
-        await tokenStorage.clearTokens();
-        emitSessionExpired();
-        return Promise.reject(appErr);
-      } finally {
-        isRefreshing = false;
-      }
+    original._retry = true;
+    // One shared refresh: concurrent 401s await the same promise, then retry.
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
     }
 
-    return Promise.reject(buildAppError(error));
+    try {
+      const token = await refreshPromise;
+      original.headers.Authorization = `Bearer ${token}`;
+      return await apiClient(original);
+    } catch (refreshOrRetryError) {
+      const e = toApiError(refreshOrRetryError);
+      // Log out only when the server rejected the refresh token. A network
+      // failure keeps the session so the user can retry when back online.
+      if (e.isUnauthorized || e.status === 400) {
+        await tokenStorage.clearTokens();
+        emitSessionExpired();
+      }
+      return Promise.reject(e);
+    }
   },
 );
 
-// ─── Error Normalizer ─────────────────────────────────────────────────────────
+// ─── Typed helpers ────────────────────────────────────────────────────────────
 
-function buildAppError(error: AxiosError<{ message?: string; errors?: unknown[] }>): AppError {
-  const status = error.response?.status ?? 0;
-  const message = error.response?.data?.message ?? error.message ?? 'An unexpected error occurred';
-  const errors = error.response?.data?.errors;
+/** GET/POST/... returning only `data` from the `{ success, message, data }` envelope. */
+export async function request<T>(config: AxiosRequestConfig): Promise<T> {
+  const res: AxiosResponse<ApiResponse<T>> = await apiClient.request(config);
+  return res.data.data;
+}
 
-  return { message, status, ...(errors ? { errors } : {}) };
+/** Same, but for list endpoints that return `{ data: T[], meta }`. */
+export async function requestPage<T>(config: AxiosRequestConfig): Promise<Paginated<T>> {
+  const res: AxiosResponse<Partial<Paginated<T>>> = await apiClient.request(config);
+  return {
+    data: res.data?.data ?? [],
+    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
+  };
 }
 
 export default apiClient;

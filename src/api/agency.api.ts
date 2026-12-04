@@ -1,9 +1,8 @@
-import apiClient from './client';
-import type { Agency } from '../types';
+import { request, requestPage } from './client';
+import { cleanParams } from './service.api';
+import type { Agency, AgencyDashboard, Booking, BookingStatus, PageParams, Paginated } from '../types';
 
-export interface AgencyQueryParams {
-  page?: number;
-  limit?: number;
+export interface AgencyQueryParams extends PageParams {
   search?: string;
   city?: string;
   country?: string;
@@ -11,20 +10,18 @@ export interface AgencyQueryParams {
   sortBy?: string;
 }
 
-export interface PaginatedAgencies {
-  data: Agency[];
-  meta: { total: number; page: number; limit: number; totalPages: number };
-}
+export const getAgencies = (params: AgencyQueryParams = {}): Promise<Paginated<Agency>> =>
+  requestPage<Agency>({ method: 'GET', url: '/agencies', params: cleanParams(params) });
 
-export const getAgencies = async (params: AgencyQueryParams = {}): Promise<PaginatedAgencies> => {
-  const res = await apiClient.get<PaginatedAgencies>('/agencies', { params });
-  return {
-    data: res.data?.data ?? [],
-    meta: res.data?.meta ?? { total: 0, page: 1, limit: 10, totalPages: 0 },
-  };
-};
+export const getAgencyBySlug = (slug: string) =>
+  request<Agency>({ method: 'GET', url: `/agencies/${encodeURIComponent(slug)}` });
 
-export const getAgencyBySlug = async (slug: string): Promise<Agency> => {
-  const res = await apiClient.get(`/agencies/${slug}`);
-  return res.data?.data;
-};
+// ─── Host (AGENCY) ────────────────────────────────────────────────────────────
+
+export const getAgencyDashboard = () => request<AgencyDashboard>({ method: 'GET', url: '/agencies/dashboard' });
+
+export const getAgencyBookings = (params: PageParams & { status?: BookingStatus } = {}): Promise<Paginated<Booking>> =>
+  requestPage<Booking>({ method: 'GET', url: '/agencies/bookings', params: cleanParams(params) });
+
+export const updateAgency = (id: number, data: Partial<Pick<Agency, 'name' | 'description' | 'logo' | 'coverImage' | 'address' | 'city' | 'country' | 'phone' | 'email' | 'website'>>) =>
+  request<Agency>({ method: 'PUT', url: `/agencies/${id}`, data });

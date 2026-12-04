@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- The only permission the app needs. Photo/document pickers use the system picker (no storage permission). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Used by @react-native-community/netinfo for the offline banner. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
       android:name=".MainApplication"
@@ -8,6 +11,8 @@
       android:icon="@mipmap/ic_launcher"
       android:roundIcon="@mipmap/ic_launcher_round"
       android:allowBackup="false"
+      android:fullBackupContent="false"
+      android:dataExtractionRules="@xml/data_extraction_rules"
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
@@ -21,6 +26,22 @@
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <!-- Custom scheme: dayfuna://services/<slug> -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="dayfuna" />
+        </intent-filter>
+        <!-- App Links for https://dayfuna.com. Verification starts working once
+             https://dayfuna.com/.well-known/assetlinks.json is published (see MOBILE.md). -->
+        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" android:host="dayfuna.com" />
+            <data android:scheme="https" android:host="www.dayfuna.com" />
         </intent-filter>
       </activity>
     </application>

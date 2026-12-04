@@ -1,107 +1,109 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import type { User, UserRole } from '../types';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '../api/auth.api';
-import { tokenStorage } from '../lib/storage';
 import { onSessionExpired } from '../api/client';
+import { tokenStorage } from '../lib/storage';
+import type { User, UserRole } from '../types';
 
 export interface AuthContextType {
   user: User | null;
+  role: UserRole | null;
   isAuthenticated: boolean;
+  isHost: boolean;
+  isAdmin: boolean;
+  /** True only while the stored session is being checked at launch. */
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<UserRole>;
-  logout: () => void;
-  register: (
-    name: string,
-    email: string,
-    password: string,
-    role?: UserRole,
-    agencyName?: string,
-    phone?: string,
-  ) => Promise<UserRole>;
-  updateUser: (data: Partial<User>) => void;
+  /** Resolves with the signed-in user; rejects with ApiError (use `errorMessage`). */
+  login: (email: string, password: string) => Promise<User>;
+  register: (input: authApi.RegisterInput) => Promise<User>;
+  logout: () => Promise<void>;
+  /** Re-fetch `/auth/me` (after profile edits or role changes). */
+  refreshUser: () => Promise<User | null>;
+  /** Patch the cached user without a request. */
+  updateUser: (patch: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  // isLoading is ONLY true during the initial token check on mount.
   const [isLoading, setIsLoading] = useState(true);
 
-  // ── On mount: verify existing token ─────────────────────────────────────────
   useEffect(() => {
-    const verify = async () => {
-      const token = await tokenStorage.getAccessToken();
-      if (!token) {
-        setIsLoading(false);
-        return;
-      }
+    let active = true;
+    (async () => {
       try {
+        const token = await tokenStorage.getAccessToken();
+        if (!token) return;
         const me = await authApi.getMe();
-        if (me) setUser(me);
-      } catch {
-        await tokenStorage.clearTokens();
+        if (active) setUser(me);
+      } catch (e) {
+        // An offline launch keeps the tokens; the first request will retry.
+        const status = (e as { status?: number })?.status ?? 0;
+        if (status === 401 || status === 403) await tokenStorage.clearTokens();
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
+    })();
+    return () => {
+      active = false;
     };
-    verify();
   }, []);
 
-  // ── React to a session expiring mid-app (refresh failure) ──────────────────
+  // The API client clears tokens and emits this when a refresh is rejected.
   useEffect(() => onSessionExpired(() => setUser(null)), []);
 
-  // ── Login ────────────────────────────────────────────────────────────────────
-  const login = useCallback(async (email: string, password: string): Promise<UserRole> => {
+  const login = useCallback(async (email: string, password: string) => {
     const { accessToken, refreshToken, user: me } = await authApi.login({ email, password });
     await tokenStorage.setTokens(accessToken, refreshToken);
     setUser(me);
-    return me.role as UserRole;
+    return me;
   }, []);
 
-  // ── Register ─────────────────────────────────────────────────────────────────
-  const register = useCallback(
-    async (
-      name: string,
-      email: string,
-      password: string,
-      role: UserRole = 'USER',
-      agencyName?: string,
-      phone?: string,
-    ): Promise<UserRole> => {
-      const { accessToken, refreshToken, user: me } = await authApi.register({
-        name,
-        email,
-        password,
-        role,
-        agencyName,
-        phone,
-      });
-      await tokenStorage.setTokens(accessToken, refreshToken);
-      setUser(me);
-      return me.role as UserRole;
-    },
-    [],
-  );
+  const register = useCallback(async (input: authApi.RegisterInput) => {
+    const { accessToken, refreshToken, user: me } = await authApi.register(input);
+    await tokenStorage.setTokens(accessToken, refreshToken);
+    setUser(me);
+    return me;
+  }, []);
 
-  // ── Logout ───────────────────────────────────────────────────────────────────
-  const logout = useCallback(() => {
-    authApi.logout();
-    tokenStorage.clearTokens();
+  const logout = useCallback(async () => {
+    await authApi.logout();
+    await tokenStorage.clearTokens();
     setUser(null);
   }, []);
 
-  // ── Update user in state ─────────────────────────────────────────────────────
-  const updateUser = useCallback((data: Partial<User>) => {
-    setUser(prev => (prev ? { ...prev, ...data } : null));
+  const refreshUser = useCallback(async () => {
+    try {
+      const me = await authApi.getMe();
+      setUser(me);
+      return me;
+    } catch {
+      return null;
+    }
   }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{ user, isAuthenticated: !!user, isLoading, login, logout, register, updateUser }}>
-      {children}
-    </AuthContext.Provider>
+  const updateUser = useCallback((patch: Partial<User>) => {
+    setUser(prev => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      role: user?.role ?? null,
+      isAuthenticated: !!user,
+      isHost: user?.role === 'AGENCY',
+      isAdmin: user?.role === 'ADMIN',
+      isLoading,
+      login,
+      register,
+      logout,
+      refreshUser,
+      updateUser,
+    }),
+    [user, isLoading, login, register, logout, refreshUser, updateUser],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextType {

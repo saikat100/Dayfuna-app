@@ -1,46 +1,45 @@
-import React from 'react';
-import { Image, Text } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { cn, getInitials } from '../../lib/utils';
-import { gradients } from '../../lib/theme';
+import React, { useState } from 'react';
+import { Image, View, type StyleProp, type ViewStyle } from 'react-native';
+import { getInitials } from '../../lib/utils';
+import { useTheme } from '../../theme';
+import { Text } from './Text';
 
-type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-
-const sizeStyles: Record<AvatarSize, { box: string; text: string }> = {
-  xs: { box: 'w-6 h-6 rounded-full', text: 'text-[10px]' },
-  sm: { box: 'w-8 h-8 rounded-full', text: 'text-xs' },
-  md: { box: 'w-11 h-11 rounded-2xl', text: 'text-sm' },
-  lg: { box: 'w-14 h-14 rounded-2xl', text: 'text-lg' },
-  xl: { box: 'w-24 h-24 rounded-3xl', text: 'text-3xl' },
-};
-
-interface AvatarProps {
+export interface AvatarProps {
+  name?: string | null;
   uri?: string | null;
-  name?: string;
-  size?: AvatarSize;
-  className?: string;
-  ringed?: boolean;
+  size?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function Avatar({ uri, name = '?', size = 'md', className, ringed = false }: AvatarProps) {
-  const { box, text } = sizeStyles[size];
-
-  if (uri) {
-    return (
-      <Image
-        source={{ uri }}
-        className={cn(box, 'overflow-hidden', ringed && 'border-2 border-white', className)}
-      />
-    );
-  }
-
+/** Round avatar with an initials fallback (missing or failed image). */
+export function Avatar({ name, uri, size = 44, style }: AvatarProps) {
+  const { colors } = useTheme();
+  const [failed, setFailed] = useState(false);
+  const showImage = !!uri && !failed;
   return (
-    <LinearGradient
-      colors={gradients.primary}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      className={cn(box, 'items-center justify-center', ringed && 'border-2 border-white', className)}>
-      <Text className={cn(text, 'text-white font-bold')}>{getInitials(name) || '?'}</Text>
-    </LinearGradient>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={name ? `${name}, avatar` : 'Avatar'}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.primarySoft,
+        },
+        style,
+      ]}>
+      {showImage ? (
+        <Image source={{ uri }} style={{ width: size, height: size }} onError={() => setFailed(true)} />
+      ) : (
+        <Text variant="label" color="textOnPrimarySoft" weight="bold" maxScale={1.1} style={{ fontSize: Math.max(11, size * 0.36), lineHeight: size * 0.5 }}>
+          {getInitials(name)}
+        </Text>
+      )}
+    </View>
   );
 }

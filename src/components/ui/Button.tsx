@@ -1,134 +1,113 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View, PressableProps, StyleProp, ViewStyle } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { cn } from '../../lib/utils';
-import { colors, gradients } from '../../lib/theme';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import { useTheme, type ColorToken } from '../../theme';
+import { Pressable, type PressableProps } from './Pressable';
+import { Text } from './Text';
 
-type ButtonVariant =
-  | 'default'
-  | 'secondary'
-  | 'outline'
-  | 'ghost'
-  | 'ghostNeutral'
-  | 'destructive'
-  | 'success'
-  | 'warning'
-  | 'link';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
-type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'icon' | 'iconSm' | 'iconLg';
-
-interface ButtonProps extends Omit<PressableProps, 'style'> {
+export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
+  /** Visible label. Also the default accessibility label. */
+  title: string;
+  /**
+   * primary = marigold action (the one main CTA per screen),
+   * secondary = teal, ghost = text only / outlined, destructive = vermilion.
+   */
   variant?: ButtonVariant;
   size?: ButtonSize;
-  isLoading?: boolean;
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
-  children?: React.ReactNode;
-  className?: string;
-  textClassName?: string;
-  style?: StyleProp<ViewStyle>;
+  loading?: boolean;
+  /** Icon shown before the label. */
+  icon?: LucideIcon;
+  /** Stretch to the container width. */
   fullWidth?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
-const sizeStyles: Record<ButtonSize, { container: string; text: string }> = {
-  xs: { container: 'h-8 px-3', text: 'text-xs' },
-  sm: { container: 'h-9 px-3.5', text: 'text-sm' },
-  md: { container: 'h-11 px-5', text: 'text-[15px]' },
-  lg: { container: 'h-12 px-6', text: 'text-base' },
-  xl: { container: 'h-14 px-8', text: 'text-lg' },
-  icon: { container: 'h-11 w-11', text: '' },
-  iconSm: { container: 'h-9 w-9', text: '' },
-  iconLg: { container: 'h-14 w-14', text: '' },
-};
-
-const gradientByVariant: Partial<Record<ButtonVariant, string[]>> = {
-  default: gradients.primary,
-  destructive: gradients.danger,
-  success: gradients.success,
-  warning: gradients.warning,
-};
-
-const solidStyles: Record<string, { container: string; text: string }> = {
-  secondary: { container: 'bg-primary-50 active:bg-primary-100', text: 'text-primary-700 font-semibold' },
-  outline: { container: 'bg-white border border-slate-300 active:bg-slate-50', text: 'text-slate-700 font-semibold' },
-  ghost: { container: 'bg-transparent active:bg-primary-50', text: 'text-primary-600 font-semibold' },
-  ghostNeutral: { container: 'bg-transparent active:bg-slate-100', text: 'text-slate-600 font-semibold' },
-  link: { container: 'bg-transparent', text: 'text-primary-600 font-semibold underline' },
-};
+const HEIGHT: Record<ButtonSize, number> = { sm: 40, md: 48, lg: 56 };
 
 export function Button({
-  variant = 'default',
+  title,
+  variant = 'primary',
   size = 'md',
-  isLoading = false,
-  leftIcon,
-  rightIcon,
-  children,
-  className,
-  textClassName,
+  loading = false,
+  icon: Icon,
+  fullWidth = false,
   disabled,
   style,
-  fullWidth = false,
+  accessibilityLabel,
+  accessibilityHint,
+  haptic = variant === 'primary' || variant === 'destructive' ? 'light' : undefined,
   ...rest
 }: ButtonProps) {
-  const isDisabled = disabled || isLoading;
-  const { container: sizeContainer, text: sizeText } = sizeStyles[size];
-  const isGradient = variant in gradientByVariant;
+  const { colors, radius, minTouch } = useTheme();
+  const isDisabled = disabled || loading;
 
-  const content = (
-    <View className="flex-row items-center justify-center gap-2">
-      {isLoading ? (
-        <ActivityIndicator size="small" color={isGradient ? colors.white : colors.primary[600]} />
-      ) : (
-        leftIcon
-      )}
-      {children ? (
-        <Text
-          className={cn(
-            'font-semibold',
-            sizeText,
-            isGradient ? 'text-white' : solidStyles[variant]?.text,
-            textClassName,
-          )}
-          numberOfLines={1}>
-          {children}
-        </Text>
-      ) : null}
-      {!isLoading && rightIcon}
-    </View>
-  );
-
-  if (isGradient) {
-    return (
-      <Pressable
-        disabled={isDisabled}
-        className={cn('rounded-xl overflow-hidden', fullWidth && 'w-full', isDisabled && 'opacity-50', className)}
-        style={style}
-        {...rest}>
-        <LinearGradient
-          colors={gradientByVariant[variant]!}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          className={cn('items-center justify-center rounded-xl', sizeContainer)}>
-          {content}
-        </LinearGradient>
-      </Pressable>
-    );
+  let bg: string = colors.action;
+  let fg: ColorToken = 'textOnAction';
+  let border: string = 'transparent';
+  let pressedBg: string = colors.actionPressed;
+  if (variant === 'secondary') {
+    bg = colors.primary;
+    fg = 'textOnPrimary';
+    pressedBg = colors.primaryPressed;
+  } else if (variant === 'ghost') {
+    bg = 'transparent';
+    fg = 'primary';
+    border = colors.borderStrong;
+    pressedBg = colors.primarySoft;
+  } else if (variant === 'destructive') {
+    bg = colors.danger;
+    fg = 'textInverse';
+    // textInverse is dark in dark mode; vermilion-300 needs dark text there.
+    pressedBg = colors.dangerPressed;
   }
+
+  const height = Math.max(HEIGHT[size], size === 'sm' ? minTouch : 0);
+  const textVariant = size === 'sm' ? 'label' : 'subheading';
 
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!isDisabled, busy: loading }}
       disabled={isDisabled}
-      className={cn(
-        'items-center justify-center rounded-xl',
-        sizeContainer,
-        solidStyles[variant]?.container,
-        fullWidth && 'w-full',
-        isDisabled && 'opacity-50',
-        className,
-      )}
-      style={style}
+      haptic={haptic}
+      rippleColor={variant === 'ghost' ? undefined : '#ffffff33'}
+      pressedStyle={{ backgroundColor: pressedBg }}
+      style={[
+        styles.base,
+        {
+          minHeight: height,
+          backgroundColor: bg,
+          borderColor: border,
+          borderWidth: variant === 'ghost' ? 1.5 : 0,
+          borderRadius: radius.lg,
+          paddingHorizontal: size === 'sm' ? 16 : 24,
+          opacity: isDisabled && !loading ? 0.45 : 1,
+          alignSelf: fullWidth ? 'stretch' : 'flex-start',
+        },
+        style,
+      ]}
       {...rest}>
-      {content}
+      <View style={styles.row}>
+        {loading ? (
+          <ActivityIndicator color={colors[fg]} />
+        ) : (
+          <>
+            {Icon ? <Icon size={size === 'sm' ? 18 : 20} color={colors[fg]} strokeWidth={2.25} /> : null}
+            <Text variant={textVariant} color={fg} weight="bold" numberOfLines={1} maxScale={1.3}>
+              {title}
+            </Text>
+          </>
+        )}
+      </View>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  base: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+});
