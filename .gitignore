@@ -20,6 +20,14 @@ local.properties
 *.hprof
 *.tsbuildinfo
 
+# ─── Release and archive artefacts ────────────────────────────────────────────
+*.xcarchive
+*.xcresult
+/android/app/release/
+/android/captures/
+*.map
+output/
+
 # ─── Xcode user state ─────────────────────────────────────────────────────────
 *.pbxuser
 !default.pbxuser
