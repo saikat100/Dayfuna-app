@@ -110,7 +110,7 @@ export function BookingReviewScreen({ navigation, route }: RootStackScreenProps<
               <Text variant="heading" weight="extrabold" numberOfLines={1}>
                 {total ?? formatCurrency(service.price, service.currency)}
               </Text>
-              <Text variant="caption" color="textMuted" numberOfLines={1}>
+              <Text variant="caption" color="textMuted" numberOfLines={2}>
                 {total ? 'Total, paid to the host' : 'Price'}
               </Text>
             </View>

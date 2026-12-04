@@ -4,19 +4,20 @@ import { timeAgo } from '../../lib/dates';
 import { useTheme } from '../../theme';
 import type { Chat } from '../../types';
 import { ServiceImage } from '../service/ServiceImage';
-import { Avatar, Pressable, Text } from '../ui';
-import { chatCounterpart, isUnread, lastMessagePreview, type Side } from './chatModel';
+import { Avatar, CountBadge, Pressable, Text } from '../ui';
+import { chatCounterpart, lastMessagePreview, unreadOf, type Side } from './chatModel';
 
 export function ChatRow({ chat, side, onPress }: { chat: Chat; side: Side; onPress: () => void }) {
   const { colors } = useTheme();
   const who = chatCounterpart(chat, side);
-  const unread = isUnread(chat, side);
+  const count = unreadOf(chat, side);
+  const unread = count > 0;
   const preview = lastMessagePreview(chat.lastMessage, side);
   const when = timeAgo(chat.lastMessage?.createdAt ?? chat.updatedAt);
   const listing = chat.booking?.service?.title;
   return (
     <Pressable
-      accessibilityLabel={`${who.name}${listing ? `, ${listing}` : ''}. ${unread ? 'Unread. ' : ''}${preview}. ${when}`}
+      accessibilityLabel={`${who.name}${listing ? `, ${listing}` : ''}. ${unread ? `${count} unread. ` : ''}${preview}. ${when}`}
       accessibilityHint="Opens the conversation"
       onPress={onPress}
       style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 76, alignItems: 'center' }}>
@@ -44,7 +45,7 @@ export function ChatRow({ chat, side, onPress }: { chat: Chat; side: Side; onPre
           <Text variant="bodySmall" color={unread ? 'text' : 'textMuted'} weight={unread ? 'semibold' : 'regular'} numberOfLines={1} style={{ flex: 1 }}>
             {preview}
           </Text>
-          {unread ? <View accessibilityElementsHidden style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.accent }} /> : null}
+          {unread ? <CountBadge count={count} /> : null}
         </View>
       </View>
     </Pressable>

@@ -12,11 +12,13 @@ export interface ComposerProps {
   value: string;
   onChangeText: (t: string) => void;
   onSend: () => void;
+  /** Blocks typing and sending (a blocked conversation). */
   disabled?: boolean;
+  placeholder?: string;
 }
 
 /** Message input pinned under the thread. Grows to 5 lines; clears the home indicator only while the keyboard is closed. */
-export function Composer({ value, onChangeText, onSend, disabled }: ComposerProps) {
+export function Composer({ value, onChangeText, onSend, disabled, placeholder = 'Write a message' }: ComposerProps) {
   const { colors, radius, minTouch } = useTheme();
   const insets = useSafeAreaInsets();
   const { contentWidth } = useResponsive();
@@ -45,7 +47,9 @@ export function Composer({ value, onChangeText, onSend, disabled }: ComposerProp
           accessibilityLabel="Message"
           value={value}
           onChangeText={onChangeText}
-          placeholder="Write a message"
+          placeholder={placeholder}
+          editable={!disabled}
+          accessibilityState={{ disabled: !!disabled }}
           placeholderTextColor={colors.textSubtle}
           multiline
           maxLength={MAX_MESSAGE_LENGTH}

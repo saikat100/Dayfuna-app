@@ -271,3 +271,64 @@ Dev only: `DesignGallery` route (Account placeholder -> "Design gallery (dev)") 
 3. `GET /chats/agency` rows have no guest `user`, so host inbox rows read "Guest <booking number>".
 4. Bookings list filters one status at a time (no comma list), so Trips merges several queries.
 5. Booking payload has no `cancellationPolicy`, so the detail screen shows the general refund note instead of the listing policy.
+
+### 2026-12-05 | Store submission documentation
+
+`STORE_LISTING.md` (repo root) holds the paste-ready App Store / Google Play copy, screenshot plan, Apple review notes, privacy/Data safety answers, age rating and declarations, account-deletion plan, release checklists and the known-gaps/review-risk list. Documentation only; no code or native config changed. Owner TODOs are marked `TODO(owner)` in that file.
+
+### 2026-12-05 | Visual QA + polish agent (every screen looked at on the iPhone 17 Pro Max)
+
+**Method.** A temporary JS driver (removed; verified by grep and `git status`) polled a local script, signed in with the demo accounts, navigated to any route/params, scrolled the active ScrollView, set a forced window size (320x568 and 820x1100, scaled into the Pro Max) and ran API/handler calls. Screens were looked at in light, dark, extra-extra-large text, small-phone width and tablet width as listed below. Single simulator `dayfuna-test` only; no other device, runtime or large file was created.
+
+**Defects fixed**
+1. **Top gap on every pushed screen with a native header (iOS 26).** `Screen` now drops the `top` edge by default when a navigation header is showing (`HeaderShownContext` from `@react-navigation/elements`, added to package.json; it was already installed transitively). Explicit `edges` still win. Fixes DateGuests, AvailabilityCalendar, BookingReview, BookingDetail, Trips detail screens, Notifications, Settings, About, EditProfile, Reviews, etc. Tested in `components/ui/__tests__/layout.test.tsx`.
+2. **ServiceImage layout bug.** The photo used `height: 100%` inside a stretched parent, so on tablets (2-column Trips) the photo's intrinsic size made cards ~2x too tall. The photo is now absolutely filled.
+3. **Gradient scrims were inset by their padding** (Home destination tiles and promo banners showed a lighter box inside the photo, and tile captions looked clipped). Gradient is now a full-bleed layer with the text in a sibling layer (`DestinationTile`, `PromoBanner`).
+4. **Status bar vs content.** ServiceDetail and Home scrolled content underneath the clock/Dynamic Island with unreadable text. Both now show a solid scrim and switch the status-bar style once the hero has scrolled away (light over hero, themed afterwards). Thread had no `StatusBar` at all (white clock on cream after a modal): added.
+5. **Small phones.** `DatePair` dropped the weekday below 400pt wide and may wrap to 2 lines (it truncated "Sat, 10 Ap..." at 320-375pt); the BookingReview footer caption can wrap instead of cutting "Total, paid to t...".
+6. Welcome was top-heavy over an empty lower half on tall phones: content now leads down by a clamped amount of the window height.
+7. Documents intro text sat 4pt under the header (padding 8 -> 16).
+8. **Modals had no visible close button** (Filters, Write a review): both now have a 44pt "Close" icon button in the header (swipe-down and Android back still work).
+9. Android: `navigationBarTranslucent` on the BottomSheet and ConfirmDialog Modals (edge-to-edge is on; otherwise the dim layer stops above the nav bar).
+
+**What was checked, per screen (L = light, D = dark, XXL = extra-extra-large text, S = 320-375pt phone, T = 820pt tablet, states)**
+- Welcome L (fixed), Login L (with reason banner), Register L, Forgot L, Reset L (signed-out Trips/Messages/Account empty states L).
+- Home L/D/XXL/S/T (scrolled through all rails, banners, destinations), Search L/S/T + empty ("No places found") + applied-filter chips and count badge, Filters L/XXL (+ close button), ServiceDetail L/D/XXL/S/T (full scroll), Gallery L, DateGuests L/D/S, AvailabilityCalendar L, BookingReview L/D/XXL/S, BookingSuccess L/XXL/S, AgencyProfile L/T, BlogList L, BlogDetail L (scrolled).
+- Trips L/D/XXL/S/T, BookingDetail L/D (full scroll), Documents L (empty), Review L, Inbox L, Thread L/D/XXL, Notifications L, Account L/D/XXL/T (guest + signed-out), EditProfile L, Favourites L (empty) and D (with a saved stay), Settings L, LegalPage L (WebView of the live site), DeleteAccount L, About L.
+- Host (farhana): Today L/D/XXL (scrolled, chart), Listings L/D/XXL, Bookings L/D/XXL (empty Pending), HostBookingDetail L/D/XXL, Availability L, ListingEditor L (all sections), Reviews L, Messages L, Account L (tab bar with 5 tabs and badge).
+- Shared: toast (error with action), confirm dialog (destructive) L/D, bottom sheet L/D, tab bars (guest, host, badge).
+
+**End-to-end behaviour driven against the live backend (all passed)**
+- Login round trip; token refresh: a corrupted access token was replaced transparently (`/auth/me` succeeded).
+- Session persisted across an app restart (token in Keychain); favourites persisted across restart; appearance override (dark) persisted across restart and returned to System afterwards.
+- Stay booking submit (guest, listing 23, 3 nights: total 29150 returned), duplicate/overlap submit -> 409 with the friendly dates message, then cancel -> CANCELLED. Test bookings created and cancelled: 960 (guest), 961 and 962 (listing 1, host confirm -> cancel, and host decline with reason).
+- Document upload (multipart field `document`, PNG) then list then delete on booking 928.
+- Chat: `getOrCreateChat`, send, list, mark read on booking 928 (left one message "QA test message" in that demo thread).
+- Delete account on a freshly registered throwaway guest: wrong password -> 422 with a `password` field error, correct password -> success, sign-in afterwards -> 401.
+
+**Not verified / remaining gaps**
+- Taps are impossible, so UI-driven interactions were not exercised (the login-gate resume flow, form submits via the buttons, confirm/sheet button presses, pinch-zoom, photo/camera pickers, reply sheet); the underlying handlers/APIs were called programmatically as above and the gate flow was reviewed in code only.
+- Offline banner and the full-screen network-error state were not triggered (needs a real connectivity change); the 404 error state (blog) and the empty states were seen. ADMIN "use the web dashboard" screen not rendered (needs an admin session; trivial screen).
+- iPhone SE and iPad were emulated by forcing window width/height inside the Pro Max (breakpoints, columns, wrapping), so real device insets, tab-bar styling on iPad and rotation were not seen. Modal pages (Filters, Review) show the clock dark-on-dark when presented over the teal Home hero; left as is (iOS sheet behaviour).
+- LegalPage loads the full web page including the site's own header and "Draft" notice; hiding the web chrome needs DOM knowledge of the site and was not attempted. HostBookingDetail's stacked sticky actions take about a quarter of the screen at XXL text. AgencyProfile's header area is not width-constrained on tablets.
+- A one-off black status-bar clock in dark mode was seen once during a hot-reload session and could not be reproduced on cold starts or live appearance switches.
+- **Android was never run** (no SDK/JDK). Reviewed: hardware back is handled on BottomSheet/ConfirmDialog (`onRequestClose`), BookingSuccess (`BackHandler`) and the native stack; edge-to-edge is on (`edgeToEdgeEnabled=true`), keyboard avoidance relies on `Screen`'s `KeyboardAvoidingView padding` and the Thread/BottomSheet equivalents, adaptive + monochrome icon and night colours exist. Still needs a real Android run: keyboard padding under gesture/3-button navigation, status/navigation bar icon colours in light/dark, ripple, Modal overlays under the nav bar (`navigationBarTranslucent` added blind), font scaling at 200%, and the BackHandler on BookingSuccess.
+
+**Gates.** `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 25 suites / 223 tests pass; iOS and Android `react-native bundle` (release) succeed. The Debug app at `ios/build/dd` did not need a rebuild (JS-only changes).
+
+### 2026-12-05 | Finish pass: backend adaptation, UGC safety (Apple 1.2), store readiness
+
+**Changed**
+- A. Backend adaptation: `getMyServices` uses `/services/mine?status=`; Host Listings has All/Live/Paused, working resume (`PATCH /services/:id/active`), "Paused by Dayfuna. Contact support." when `deactivatedByAdmin` (and the 403 message). ListingEditor sends `thumbnail` and `gallery` (max 30), prefills, clears with null/[] on edit. Register `agencyName` honoured. EditProfile avatar upload (`AvatarPicker`, https URL, 5MB), "not available" note removed. Host Dashboard uses server `monthlyRevenue`/`currentMonth` with on-device fallback (`withServerStats`). Chat inboxes and tab badge use `user` and `unreadCount`. BookingDetail refund note uses `service.cancellationPolicy`; no guest-side commission. Transitions match the API: guest cancels only PENDING (CONFIRMED: "Message host to cancel"), no host Complete before check-in, decline = CANCELLED + reason, REJECTED removed, IN_PROGRESS -> CANCELLED allowed. Home destinations and Filters city chips use `/services/cities` with the hardcoded list as offline fallback.
+- B. UGC: `report.api.ts`, block APIs, `ReportSheet`, `ActionMenu`, `useBlockUser`, `moderation.ts`. Entry points: message long-press, chat header menu (report/block), review reports (service detail, agency profile), listing report (detail overflow), host/guest report-block (agency header, HostBookingDetail). Thread composer disables with a banner on the chat 403s. Settings > Safety > Blocked users screen (list, unblock confirm, empty state, deep link `settings/blocked`). Register shows consent copy with Terms/Privacy links and community rules; rules also in Settings, About, LegalPage bar.
+- C. Store: `PrivacyInfo.xcprivacy` declares 8 collected types, none tracking; required-reason entries checked against RN, async-storage and image-picker manifests. `package.json`/lock 1.0.0 (name unchanged), `version.test` checks agreement. LegalPage hides web header/footer/Draft notice via injected CSS/JS (`legalWeb.ts`), skeleton, 20s timeout, error/offline fallback. QA: HostBookingDetail compact sticky bar when `PixelRatio.getFontScale() > 1.2`; AgencyProfile width constrained on tablets; modals are now `fullScreenModal` (fixes status-bar contrast; note: no swipe-down dismiss, the Close button and Android back remain). STORE_LISTING.md sections 6 and 10 updated.
+
+**Verified live against the dev backend:** listing create/update/clear with photos and public detail; pause/resume and admin-pause 403; `agencyName`; avatar (https ok, http rejected); reports (409 on duplicate) and blocks; chat 403 messages.
+**Verified on the iPhone 17 Pro Max (Debug, driver, no taps):** Thread header menu, LegalPage Terms (web chrome gone), guest BookingDetail, host Listings segmented control and badges, host inbox names/unread, Dashboard server numbers, HostBookingDetail at accessibility XXL, BlockedUsers list, Filters full-screen with API cities.
+**Not verified:** any tap interaction (ReportSheet, long-press, block confirm, avatar picker, Register look, cancellation card below the fold); Android (never run, reviewed by reading only); tablets and small phones for the new screens.
+
+**Dev DB test rows:** listing 223 "ZZ QA temp listing" (soft-deleted); report row id 1 (tariq -> user 377); throwaway AGENCY user 377 ("Zed QA", agency "ZZ QA Stays"), deleted via the account-deletion API; uploaded placeholder images; blocks created and removed.
+
+**Web Terms wording needed:** a "Content and conduct" section: no objectionable content (spam, harassment, scams, sexual, violent or illegal content); users can report content and block users in the app; Dayfuna may remove content and suspend accounts; a contact for reports. Web pages still show "Draft: pending legal review" (app hides it).
+
+**Cleanup:** temporary driver and App.tsx edits removed, Metro 8086 and command server stopped, sim lock released, simulator shut down, screenshots deleted.

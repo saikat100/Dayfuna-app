@@ -7,7 +7,8 @@ import { Button, Chip, Input, Screen, StickyFooterBar, Text } from '../../compon
 import { useApi } from '../../hooks/useApi';
 import { useDebounce } from '../../hooks/useDebounce';
 import { AMENITIES } from '../../lib/amenities';
-import { DESTINATION_CITIES } from '../../lib/destinations';
+import { cityChips } from '../../lib/destinations';
+import { useCityOptions } from '../../hooks/useDestinations';
 import { BEDROOM_CHOICES, GUEST_CHOICES, clearFilters, filtersToQuery, normalizeFilters } from '../../lib/explore';
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABEL } from '../../lib/stay';
 import type { RootStackScreenProps, StayFilters } from '../../navigation/types';
@@ -38,6 +39,7 @@ export function FiltersScreen({ navigation, route }: RootStackScreenProps<'Filte
   const [draft, setDraft] = useState<StayFilters>(() => normalizeFilters(route.params.filters as Record<string, unknown>));
   const [showDates, setShowDates] = useState(!!draft.checkIn);
   const categories = useApi(() => categoryApi.getCategories(), []);
+  const cities = useCityOptions();
   const [minText, setMinText] = useState(draft.minPrice ? String(draft.minPrice) : '');
   const [maxText, setMaxText] = useState(draft.maxPrice ? String(draft.maxPrice) : '');
 
@@ -93,7 +95,7 @@ export function FiltersScreen({ navigation, route }: RootStackScreenProps<'Filte
         </Group>
 
         <Group title="City">
-          <Wrap>{DESTINATION_CITIES.map(c => keepsChip(c, draft.city === c, () => toggle('city', c)))}</Wrap>
+          <Wrap>{cityChips(cities.data ?? [], draft.city).map(c => keepsChip(c, draft.city === c, () => toggle('city', c)))}</Wrap>
           <Input label="Area" value={draft.area ?? ''} onChangeText={t => set({ area: t.trim() ? t : undefined })} placeholder="Gulshan, Kolatoli, Zindabazar" autoCapitalize="words" autoCorrect={false} />
         </Group>
 

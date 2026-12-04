@@ -39,6 +39,27 @@ describe('HostListingCard', () => {
   });
 });
 
+describe('HostListingCard paused states', () => {
+  it('lets the host resume a plain paused listing', () => {
+    const r = render(<HostListingCard service={{ ...service, isActive: false, deactivatedByAdmin: false } as Service} onEdit={jest.fn()} onAvailability={jest.fn()} onToggleActive={jest.fn()} />);
+    const sw = r.root.findByType(Switch);
+    expect(sw.props.disabled).toBe(false);
+    expect(sw.props.accessibilityLabel).toBe('Cosy flat is paused');
+    expect(JSON.stringify(r.toJSON())).not.toContain('Paused by Dayfuna');
+  });
+  it('disables resume and explains when Dayfuna paused it', () => {
+    const onSupport = jest.fn();
+    const r = render(
+      <HostListingCard service={{ ...service, isActive: false, deactivatedByAdmin: true } as Service} onEdit={jest.fn()} onAvailability={jest.fn()} onToggleActive={jest.fn()} onContactSupport={onSupport} />,
+    );
+    expect(r.root.findByType(Switch).props.disabled).toBe(true);
+    expect(JSON.stringify(r.toJSON())).toContain('Paused by Dayfuna. Contact support.');
+    const link = r.root.findAll(n => n.props.accessibilityLabel === 'Contact support' && typeof n.props.onPress === 'function')[0];
+    act(() => link.props.onPress());
+    expect(onSupport).toHaveBeenCalled();
+  });
+});
+
 describe('HostBookingRow', () => {
   it('is a labelled button naming guest, listing and status', () => {
     const b = {

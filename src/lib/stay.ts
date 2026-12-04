@@ -173,3 +173,9 @@ export const CANCELLATION_TEXT: Record<CancellationPolicy, string> = {
 
 export const CANCELLATION_NOTE =
   'Dayfuna does not take payment online yet, so any refund is settled directly with the host.';
+
+/** Refund wording for one booking, from the listing's own policy (same words as the web). */
+export function refundNote(policy?: CancellationPolicy | null): { title: string; body: string } {
+  const p: CancellationPolicy = policy && policy in CANCELLATION_LABEL ? policy : 'MODERATE';
+  return { title: `${CANCELLATION_LABEL[p]} cancellation`, body: `${CANCELLATION_TEXT[p]} ${CANCELLATION_NOTE}` };
+}

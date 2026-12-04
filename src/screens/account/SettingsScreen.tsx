@@ -3,11 +3,12 @@ import React from 'react';
 import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { FileText, Globe, Info, LifeBuoy, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { FileText, Globe, Info, LifeBuoy, ShieldCheck, Trash2, UserX } from 'lucide-react-native';
 import { SettingsGroup } from '../../components/account/SettingsGroup';
 import { Card, ListRow, Screen, SegmentedControl, Text } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { APP_BUILD, APP_VERSION } from '../../config/env';
+import { COMMUNITY_RULES_LONG, COMMUNITY_RULES_TITLE } from '../../lib/moderation';
 import { setAppearance, useAppearancePref, type AppearancePref } from '../../lib/appearance';
 import type { RootStackParamList } from '../../navigation/types';
 
@@ -42,11 +43,20 @@ export function SettingsScreen() {
           <ListRow icon={Globe} title="English" subtitle="More languages are planned" noChevron />
         </SettingsGroup>
 
+        {isAuthenticated ? (
+          <SettingsGroup title="Safety">
+            <ListRow icon={UserX} title="Blocked users" subtitle="People you blocked in conversations" onPress={() => navigation.navigate('BlockedUsers')} />
+          </SettingsGroup>
+        ) : null}
+
         <SettingsGroup title="Legal and help">
           <ListRow icon={FileText} title="Terms of Service" onPress={() => navigation.navigate('LegalPage', { page: 'terms' })} />
           <ListRow icon={ShieldCheck} title="Privacy Policy" onPress={() => navigation.navigate('LegalPage', { page: 'privacy' })} />
-          <ListRow icon={LifeBuoy} title="Help and support" onPress={() => navigation.navigate('LegalPage', { page: 'support' })} />
+          <ListRow icon={LifeBuoy} title="Help and support" subtitle="Report a problem or abuse to the Dayfuna team" onPress={() => navigation.navigate('LegalPage', { page: 'support' })} />
         </SettingsGroup>
+        <Text variant="caption" color="textMuted" style={{ paddingHorizontal: 4 }}>
+          {COMMUNITY_RULES_TITLE}: {COMMUNITY_RULES_LONG}
+        </Text>
 
         <SettingsGroup title="About">
           <ListRow icon={Info} title="About Dayfuna" subtitle={`Version ${APP_VERSION} (${APP_BUILD})`} onPress={() => navigation.navigate('About')} />

@@ -2,7 +2,7 @@ import React from 'react';
 import { Switch, View } from 'react-native';
 import { CalendarDays, Pencil, Star } from 'lucide-react-native';
 import { formatCurrency } from '../../lib/format';
-import { listingFacts } from '../../lib/host';
+import { listingFacts, listingState, PAUSED_BY_DAYFUNA } from '../../lib/host';
 import { PROPERTY_TYPE_LABEL, priceUnitLabel, locationLine } from '../../lib/stay';
 import { useTheme } from '../../theme';
 import type { Service } from '../../types';
@@ -15,20 +15,23 @@ export interface HostListingCardProps {
   onEdit: () => void;
   onAvailability: () => void;
   onToggleActive: (next: boolean) => void;
+  /** Shown with the "Paused by Dayfuna" note. */
+  onContactSupport?: () => void;
 }
 
 /** One listing in the host list: photo, status, price, rating, bookings, active switch and quick actions. */
-export function HostListingCard({ service, busy, onEdit, onAvailability, onToggleActive }: HostListingCardProps) {
+export function HostListingCard({ service, busy, onEdit, onAvailability, onToggleActive, onContactSupport }: HostListingCardProps) {
   const { colors } = useTheme();
   const where = locationLine(service);
   const facts = listingFacts(service);
   const stay = service.propertyType && service.propertyType !== 'TRAVEL_PACKAGE';
   const rated = service.totalReviews > 0;
+  const state = listingState(service);
   return (
     <Card padding={0} variant="elevated">
       <Pressable
         onPress={onEdit}
-        accessibilityLabel={`${service.title}, ${service.isActive ? 'live' : 'paused'}. Edit listing`}
+        accessibilityLabel={`${service.title}, ${state.label.toLowerCase()}. Edit listing`}
         style={{ flexDirection: 'row', gap: 12, padding: 12 }}>
         <ServiceImage uri={service.thumbnail} style={{ width: 96, height: 96, borderRadius: 12 }} />
         <View style={{ flex: 1, gap: 4 }}>
@@ -55,7 +58,7 @@ export function HostListingCard({ service, busy, onEdit, onAvailability, onToggl
         </View>
       </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingBottom: 8, flexWrap: 'wrap' }}>
-        <Badge label={service.isActive ? 'Live' : 'Paused'} tone={service.isActive ? 'success' : 'neutral'} size="sm" />
+        <Badge label={state.label} tone={state.live ? 'success' : state.pausedByDayfuna ? 'warning' : 'neutral'} size="sm" />
         {rated ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessible accessibilityLabel={`Rated ${service.rating} from ${service.totalReviews} reviews`}>
             <Star size={14} color={colors.action} fill={colors.action} />
@@ -72,6 +75,20 @@ export function HostListingCard({ service, busy, onEdit, onAvailability, onToggl
           {service.totalBookings} {service.totalBookings === 1 ? 'booking' : 'bookings'}
         </Text>
       </View>
+      {state.pausedByDayfuna ? (
+        <View style={{ paddingHorizontal: 12, paddingBottom: 8, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }} accessibilityRole="alert">
+          <Text variant="caption" color="textMuted">
+            {PAUSED_BY_DAYFUNA}
+          </Text>
+          {onContactSupport ? (
+            <Pressable onPress={onContactSupport} accessibilityRole="link" accessibilityLabel="Contact support" style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text variant="caption" color="primary" weight="bold">
+                Contact support
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       <View
         style={{
           flexDirection: 'row',
@@ -106,10 +123,10 @@ export function HostListingCard({ service, busy, onEdit, onAvailability, onToggl
         <View style={{ flex: 1 }} />
         <Switch
           value={service.isActive}
-          disabled={busy}
+          disabled={busy || state.pausedByDayfuna}
           onValueChange={onToggleActive}
-          accessibilityLabel={`${service.title} is ${service.isActive ? 'live' : 'paused'}`}
-          accessibilityHint={service.isActive ? 'Double tap to pause this listing' : 'Double tap to make this listing live'}
+          accessibilityLabel={`${service.title} is ${state.label.toLowerCase()}`}
+          accessibilityHint={state.pausedByDayfuna ? 'Dayfuna paused this listing. Contact support to resume it' : service.isActive ? 'Double tap to pause this listing' : 'Double tap to make this listing live'}
           trackColor={{ true: colors.primary, false: colors.borderStrong }}
           thumbColor={colors.surface}
           ios_backgroundColor={colors.borderStrong}

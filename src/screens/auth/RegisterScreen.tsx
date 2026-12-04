@@ -13,6 +13,7 @@ import { registerSchema, type RegisterForm } from '../../components/auth/schemas
 import { Button, Pressable, Text, type TextInputHandle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { haptic } from '../../lib/haptics';
+import { COMMUNITY_RULES_SHORT, COMMUNITY_RULES_TITLE } from '../../lib/moderation';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
@@ -175,6 +176,17 @@ export function RegisterScreen({ navigation, route }: RootStackScreenProps<'Regi
         returnKeyType="done"
         onChangeValue={clear}
       />
+      <View
+        accessible
+        accessibilityLabel={`${COMMUNITY_RULES_TITLE}. ${COMMUNITY_RULES_SHORT}`}
+        style={{ padding: 12, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted, gap: 2 }}>
+        <Text variant="label" weight="bold">
+          {COMMUNITY_RULES_TITLE}
+        </Text>
+        <Text variant="bodySmall" color="textMuted">
+          {COMMUNITY_RULES_SHORT} You can report content and block people in the app.
+        </Text>
+      </View>
       <Controller
         control={control}
         name="acceptTerms"
@@ -182,7 +194,7 @@ export function RegisterScreen({ navigation, route }: RootStackScreenProps<'Regi
           <View>
             <Pressable
               accessibilityRole="checkbox"
-              accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
+              accessibilityLabel="By creating an account you agree to the Terms of Service and Privacy Policy, and to follow the community rules"
               accessibilityState={{ checked: field.value }}
               onPress={() => field.onChange(!field.value)}
               style={{ flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 48 }}>
@@ -200,7 +212,7 @@ export function RegisterScreen({ navigation, route }: RootStackScreenProps<'Regi
                 {field.value ? <Check size={16} color={colors.textOnPrimary} strokeWidth={3} /> : null}
               </View>
               <Text variant="bodySmall" style={{ flex: 1 }}>
-                I agree to the{' '}
+                By creating an account you agree to the{' '}
                 <Text variant="bodySmall" color="primary" weight="bold" onPress={() => navigation.navigate('LegalPage', { page: 'terms' })} accessibilityRole="link">
                   Terms of Service
                 </Text>{' '}
@@ -208,7 +220,7 @@ export function RegisterScreen({ navigation, route }: RootStackScreenProps<'Regi
                 <Text variant="bodySmall" color="primary" weight="bold" onPress={() => navigation.navigate('LegalPage', { page: 'privacy' })} accessibilityRole="link">
                   Privacy Policy
                 </Text>
-                .
+                , and to follow the community rules below.
               </Text>
             </Pressable>
             {fieldState.error ? (

@@ -52,24 +52,35 @@ export function bookingStatusTone(status?: string | null): Tone {
 /** Statuses that still hold the dates. */
 export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ['PENDING', 'CONFIRMED', 'IN_PROGRESS'];
 
-/** What a guest may do next with a booking. */
-export function guestBookingActions(status: BookingStatus): { canCancel: boolean; canReview: boolean; canUpload: boolean } {
+/**
+ * What a guest may do next. Mirrors the API: a guest can cancel only a request
+ * that is still PENDING (422 otherwise). A CONFIRMED booking is changed by
+ * talking to the host, who can cancel it.
+ */
+export function guestBookingActions(status: BookingStatus): {
+  canCancel: boolean;
+  /** CONFIRMED: cancelling is up to the host, so the app points to the chat instead of a Cancel button. */
+  mustContactHostToCancel: boolean;
+  canReview: boolean;
+  canUpload: boolean;
+} {
   return {
-    canCancel: status === 'PENDING' || status === 'CONFIRMED',
+    canCancel: status === 'PENDING',
+    mustContactHostToCancel: status === 'CONFIRMED',
     canReview: status === 'COMPLETED',
     canUpload: status === 'PENDING' || status === 'CONFIRMED' || status === 'IN_PROGRESS',
   };
 }
 
-/** What a host may do next: the statuses they can move a booking to. */
+/** What a host may do next: the statuses they can move a booking to (declining is CANCELLED with a reason). */
 export function hostNextStatuses(status: BookingStatus): BookingStatus[] {
   switch (status) {
     case 'PENDING':
-      return ['CONFIRMED', 'REJECTED'];
+      return ['CONFIRMED', 'CANCELLED'];
     case 'CONFIRMED':
       return ['IN_PROGRESS', 'CANCELLED'];
     case 'IN_PROGRESS':
-      return ['COMPLETED'];
+      return ['COMPLETED', 'CANCELLED'];
     default:
       return [];
   }

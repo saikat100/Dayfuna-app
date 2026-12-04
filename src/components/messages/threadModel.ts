@@ -71,3 +71,10 @@ export function messageTime(iso: string): string {
   const h = d.getHours();
   return `${((h + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 }
+
+/** The other person in a conversation, read from the newest message they sent (the API has no chat-level host user id). */
+export function findCounterpart(newestFirst: ChatMessage[], mySide: ChatMessage['senderType']): { id: number; name: string } | null {
+  const m = newestFirst.find(x => x.senderType !== mySide && (x.senderId ?? x.sender?.id) != null);
+  if (!m) return null;
+  return { id: (m.senderId ?? m.sender?.id) as number, name: m.sender?.name ?? '' };
+}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, ScrollView, Share, View } from 'react-native';
+import { Linking, ScrollView, Share, StatusBar, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
@@ -14,11 +14,17 @@ import {
   LogIn,
   LogOut,
   MapPin,
+  Flag,
+  MoreHorizontal,
   Share2,
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
 import { reviewApi } from '../../api';
+import { ActionMenu } from '../../components/moderation/ActionMenu';
+import { ReportSheet, type ReportTarget } from '../../components/moderation/ReportSheet';
+import { useAuth } from '../../context/AuthContext';
+import { useRequireAuth } from '../../navigation/useRequireAuth';
 import { PhotoCarousel } from '../../components/explore/PhotoCarousel';
 import { DetailSection } from '../../components/service/DetailSection';
 import { FavouriteButton } from '../../components/service/FavouriteButton';
@@ -96,6 +102,11 @@ export function ServiceDetailScreen({ navigation, route }: RootStackScreenProps<
   const [descOpen, setDescOpen] = useState(false);
   const [amenitiesOpen, setAmenitiesOpen] = useState(false);
   const [reviewCount, setReviewCount] = useState(REVIEWS_PAGE);
+  const { user } = useAuth();
+  const requireAuth = useRequireAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const ownListing = !!service && !!user?.agency && user.agency.id === service.agencyId;
 
   useEffect(() => {
     if (service) rememberService(service);
@@ -138,6 +149,15 @@ export function ServiceDetailScreen({ navigation, route }: RootStackScreenProps<
             style={{ backgroundColor: colors.surface, ...shadows.card }}
           />
           <FavouriteButton service={service} />
+          {!ownListing ? (
+            <IconButton
+              icon={MoreHorizontal}
+              accessibilityLabel="More options"
+              accessibilityHint="Report this listing"
+              onPress={() => setMenuOpen(true)}
+              style={{ backgroundColor: colors.surface, ...shadows.card }}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -165,7 +185,12 @@ export function ServiceDetailScreen({ navigation, route }: RootStackScreenProps<
     );
   }
 
+  const reportReview = (r: Review) =>
+    requireAuth(() => setReporting({ type: 'REVIEW', id: r.id, label: `the review by ${r.user?.name ?? 'this guest'}` }), 'Sign in to report a review');
+  const isOwnReview = (r: Review) => !!user && (r.userId === user.id || r.user?.id === user.id);
+
   return (
+    <>
     <DetailBody
       service={service}
       kind={kind}
@@ -191,7 +216,26 @@ export function ServiceDetailScreen({ navigation, route }: RootStackScreenProps<
       routeDates={{ checkIn, checkOut, guests }}
       radius={radius.xl}
       navigate={navigation}
+      onReportReview={reportReview}
+      isOwnReview={isOwnReview}
     />
+    <ActionMenu
+      visible={menuOpen}
+      onClose={() => setMenuOpen(false)}
+      title="Options"
+      actions={[
+        {
+          key: 'report',
+          label: 'Report this listing',
+          icon: Flag,
+          destructive: true,
+          hint: 'Sends it to the Dayfuna team',
+          onPress: () => requireAuth(() => setReporting({ type: 'SERVICE', id: service.id, label: 'this listing' }), 'Sign in to report a listing'),
+        },
+      ]}
+    />
+    <ReportSheet target={reporting} onClose={() => setReporting(null)} />
+    </>
   );
 }
 
@@ -222,11 +266,15 @@ interface BodyProps {
   routeDates: { checkIn?: string; checkOut?: string; guests?: number };
   radius: number;
   navigate: Nav;
+  onReportReview: (r: Review) => void;
+  isOwnReview: (r: Review) => boolean;
 }
 
 function DetailBody(p: BodyProps) {
   const { service, kind, navigate: navigation } = p;
-  const { colors, radius } = useTheme();
+  const { colors, radius, isDark } = useTheme();
+  const topInset = useSafeAreaInsets().top;
+  const [pastHero, setPastHero] = useState(false);
   const agency = service.agency;
   const stay = kind === 'stay';
   const pkg = kind === 'package';
@@ -261,7 +309,15 @@ function DetailBody(p: BodyProps) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+      <StatusBar barStyle={pastHero ? (isDark ? 'light-content' : 'dark-content') : 'light-content'} />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 24 }}
+        scrollEventThrottle={32}
+        onScroll={e => {
+          const past = e.nativeEvent.contentOffset.y > p.heroHeight - 56 - topInset;
+          if (past !== pastHero) setPastHero(past);
+        }}>
         <View style={{ width: '100%', maxWidth: p.columnWidth, alignSelf: 'center' }}>
           <View>
             <PhotoCarousel photos={p.photos} width={p.columnWidth} height={p.heroHeight} title={service.title} onOpen={openGallery} />
@@ -513,7 +569,7 @@ function DetailBody(p: BodyProps) {
                   {p.reviewList.slice(0, p.reviewCount).map((r, i) => (
                     <View key={r.id} style={{ gap: 18 }}>
                       {i > 0 ? <Divider /> : null}
-                      <ReviewItem review={r} />
+                      <ReviewItem review={r} onReport={p.isOwnReview(r) ? undefined : () => p.onReportReview(r)} />
                     </View>
                   ))}
                   {p.reviewCount < p.reviewList.length ? (
@@ -525,6 +581,12 @@ function DetailBody(p: BodyProps) {
           </View>
         </View>
       </ScrollView>
+      {pastHero ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: topInset + 56, backgroundColor: colors.background, borderBottomWidth: 1, borderBottomColor: colors.border }}
+        />
+      ) : null}
       {p.overlayButtons}
       <StickyFooterBar>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>

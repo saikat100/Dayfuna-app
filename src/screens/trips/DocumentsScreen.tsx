@@ -141,7 +141,7 @@ export function DocumentsScreen({ route }: RootStackScreenProps<'Documents'>) {
   return (
     <Screen edges={PUSHED_EDGES}
       scroll
-      topPadding={8}
+      topPadding={16}
       onRefresh={docs.refresh}
       refreshing={docs.refreshing}
       footer={

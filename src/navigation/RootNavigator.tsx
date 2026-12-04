@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator, type NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
 import { AboutScreen } from '../screens/account/AboutScreen';
+import { BlockedUsersScreen } from '../screens/account/BlockedUsersScreen';
 import { DeleteAccountScreen } from '../screens/account/DeleteAccountScreen';
 import { EditProfileScreen } from '../screens/account/EditProfileScreen';
 import { FavouritesScreen } from '../screens/account/FavouritesScreen';
@@ -34,11 +35,26 @@ import { ThreadScreen } from '../screens/messages/ThreadScreen';
 import { BookingDetailScreen } from '../screens/trips/BookingDetailScreen';
 import { DocumentsScreen } from '../screens/trips/DocumentsScreen';
 import { ReviewScreen } from '../screens/trips/ReviewScreen';
+import { X } from 'lucide-react-native';
+import { IconButton } from '../components/ui';
 import { fonts, useTheme } from '../theme';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+/**
+ * Modal screens get an explicit close button (Android back also works, but is not discoverable).
+ * They cover the whole screen: as a card sheet on iOS the status bar clock was drawn over whatever
+ * screen sat underneath (dark text on the teal Home hero), which we cannot theme from here.
+ */
+function modalOptions(title: string) {
+  return ({ navigation }: { navigation: { goBack: () => void } }): NativeStackNavigationOptions => ({
+    title,
+    presentation: 'fullScreenModal',
+    headerRight: () => <IconButton icon={X} accessibilityLabel="Close" onPress={() => navigation.goBack()} />,
+  });
+}
 
 /**
  * Root stack. Every planned screen is registered here once; feature work
@@ -77,7 +93,7 @@ export function RootNavigator() {
 
       {/* explore */}
       <Stack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="Filters" component={FiltersScreen} options={{ title: 'Filters', presentation: 'modal' }} />
+      <Stack.Screen name="Filters" component={FiltersScreen} options={modalOptions('Filters')} />
       <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Gallery" component={GalleryScreen} options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
       <Stack.Screen name="AvailabilityCalendar" component={AvailabilityCalendarScreen} options={{ title: 'Choose dates' }} />
@@ -91,7 +107,7 @@ export function RootNavigator() {
       {/* trips */}
       <Stack.Screen name="BookingDetail" component={BookingDetailScreen} options={{ title: 'Booking' }} />
       <Stack.Screen name="Documents" component={DocumentsScreen} options={{ title: 'Documents' }} />
-      <Stack.Screen name="Review" component={ReviewScreen} options={{ title: 'Write a review', presentation: 'modal' }} />
+      <Stack.Screen name="Review" component={ReviewScreen} options={modalOptions('Write a review')} />
 
       {/* messages */}
       <Stack.Screen name="Thread" component={ThreadScreen} options={{ title: 'Conversation' }} />
@@ -104,6 +120,7 @@ export function RootNavigator() {
       <Stack.Screen name="LegalPage" component={LegalPageScreen} options={{ title: '' }} />
       <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Delete account' }} />
       <Stack.Screen name="About" component={AboutScreen} options={{ title: 'About Dayfuna' }} />
+      <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} options={{ title: 'Blocked users' }} />
 
       {/* host */}
       <Stack.Screen name="ListingEditor" component={ListingEditorScreen} options={{ title: 'Listing' }} />

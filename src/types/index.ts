@@ -155,6 +155,8 @@ export interface Service {
   cleaningFee?: Decimal | null;
   houseRules?: string | null;
   cancellationPolicy?: CancellationPolicy | null;
+  /** Only on `GET /services/mine`: true when Dayfuna paused the listing (the host cannot resume it). */
+  deactivatedByAdmin?: boolean | null;
   agency?: Agency;
   category?: ServiceCategory;
   createdAt: string;
@@ -252,7 +254,7 @@ export interface Booking {
   review?: Review | null;
   /** Present on host responses when a chat exists. */
   chat?: { id: number } | null;
-  /** Platform commission, when the backend has recorded one. */
+  /** Platform commission. Returned to hosts and admins only (never to guests). */
   commission?: { amount: Decimal; rate: number; status: string; paidAt?: string | null } | null;
   createdAt: string;
 }
@@ -287,9 +289,11 @@ export interface Chat {
   };
   /** Present on guest chats. */
   agency?: { id: number; name: string; logo?: string | null };
-  /** Present on host chats when the backend includes it. */
+  /** Present on host chats: the guest. */
   user?: Pick<User, 'id' | 'name' | 'avatar'>;
   lastMessage?: ChatMessage | null;
+  /** Messages from the other side that this user has not read yet (both inbox lists). */
+  unreadCount?: number;
 }
 
 export interface Review {
@@ -303,7 +307,7 @@ export interface Review {
   reply?: string | null;
   repliedAt?: string | null;
   isPublished: boolean;
-  user?: Pick<User, 'name' | 'avatar'>;
+  user?: Pick<User, 'name' | 'avatar'> & { id?: number };
   createdAt: string;
 }
 
@@ -392,4 +396,38 @@ export interface AgencyDashboard {
   totalRevenue: number;
   averageRating: number;
   recentBookings: Booking[];
+  /** Last six UTC months, oldest first. Booked (not paid) revenue by check-in month. */
+  monthlyRevenue?: MonthlyRevenue[];
+  currentMonth?: CurrentMonthStats;
+}
+
+export interface MonthlyRevenue {
+  /** `YYYY-MM` */
+  month: string;
+  revenue: number;
+  bookings: number;
+}
+
+export interface CurrentMonthStats extends MonthlyRevenue {
+  occupiedNights: number;
+  occupancyPercent: number;
+}
+
+// ─── Moderation ───────────────────────────────────────────────────────────────
+
+export type ReportTargetType = 'MESSAGE' | 'REVIEW' | 'USER' | 'SERVICE';
+export type ReportReason = 'SPAM' | 'HARASSMENT' | 'INAPPROPRIATE' | 'SCAM' | 'OTHER';
+
+export interface BlockedUser {
+  id: number;
+  name: string;
+  avatar?: string | null;
+  blockedAt: string;
+}
+
+/** `GET /services/cities` */
+export interface CitySummary {
+  city: string;
+  count: number;
+  cover: string | null;
 }

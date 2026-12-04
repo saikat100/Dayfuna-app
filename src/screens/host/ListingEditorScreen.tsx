@@ -119,7 +119,7 @@ export function ListingEditorScreen({ route }: RootStackScreenProps<'ListingEdit
     }
     setSaving(true);
     try {
-      const input = formToInput(values, propertyType);
+      const input = formToInput(values, propertyType, editing);
       if (editing) await serviceApi.updateService(serviceId as number, input);
       else await serviceApi.createService(input);
       saved.current = true;

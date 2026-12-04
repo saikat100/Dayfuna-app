@@ -47,7 +47,7 @@ export const registerSchema = z
     phone,
     password: newPassword,
     confirmPassword: z.string(),
-    acceptTerms: z.boolean().refine(v => v, { message: 'Agree to the Terms and Privacy Policy to continue' }),
+    acceptTerms: z.boolean().refine(v => v, { message: 'Agree to the Terms, Privacy Policy and community rules to continue' }),
   })
   .superRefine((v, ctx) => {
     if (v.password !== v.confirmPassword) {

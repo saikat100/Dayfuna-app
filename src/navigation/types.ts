@@ -100,6 +100,7 @@ export type RootStackParamList = {
   LegalPage: { page: LegalPageKey };
   DeleteAccount: undefined;
   About: undefined;
+  BlockedUsers: undefined;
 
   // host
   ListingEditor: { serviceId?: number };

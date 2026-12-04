@@ -42,7 +42,7 @@ export function ReviewsScreen(_props: RootStackScreenProps<'HostReviews'>) {
   const { agencyId } = useHostAgency();
   const list = usePaginatedList(p => reviewApi.getAgencyReviews(agencyId as number, { page: p, limit: 15 }), [agencyId], { enabled: !!agencyId });
   const titles = useApi(async () => {
-    const res = await serviceApi.getMyServices(agencyId as number, { limit: 100 });
+    const res = await serviceApi.getMyServices({ status: 'all', limit: 100 });
     return Object.fromEntries(res.data.map(s => [s.id, s.title])) as Record<number, string>;
   }, [agencyId], { enabled: !!agencyId });
 

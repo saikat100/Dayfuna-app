@@ -41,6 +41,19 @@ describe('formToInput', () => {
     const i = formToInput(valid, 'APARTMENT');
     expect(i).toMatchObject({ propertyType: 'APARTMENT', priceType: 'PER_NIGHT', price: 4500, bedrooms: 2, cleaningFee: 500, minNights: 1, maxNights: null, thumbnail: 'https://x/a.jpg' });
   });
+  it('sends the first photo as thumbnail and every photo as gallery', () => {
+    expect(formToInput(valid, 'APARTMENT')).toMatchObject({ thumbnail: 'https://x/a.jpg', gallery: ['https://x/a.jpg', 'https://x/b.jpg'] });
+  });
+  it('clears photos on edit only when none are left', () => {
+    const none = { ...valid, photos: [] };
+    expect(formToInput(none, 'APARTMENT', true)).toMatchObject({ thumbnail: null, gallery: [] });
+    expect(formToInput(none, 'APARTMENT')).not.toHaveProperty('gallery');
+  });
+  it('allows up to 30 photos (the API limit) and no more', () => {
+    const many = (n: number) => ({ ...valid, photos: Array.from({ length: n }, (_, i) => `https://x/${i}.jpg`) });
+    expect(fieldErrors(many(30)).photos).toBeUndefined();
+    expect(fieldErrors(many(31)).photos).toMatch(/30/);
+  });
   it('omits stay-only fields for a travel package and keeps per person pricing', () => {
     const i = formToInput({ ...valid, priceType: 'FIXED' }, 'TRAVEL_PACKAGE');
     expect(i.priceType).toBe('FIXED');

@@ -10,6 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { HeaderShownContext } from '@react-navigation/elements';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useResponsive } from '../../hooks/useBreakpoint';
 import { useTheme, type ColorToken } from '../../theme';
@@ -22,7 +23,7 @@ export interface ScreenProps {
   padded?: boolean;
   /** Extra top padding below the safe area (when there is no native header). */
   topPadding?: number;
-  /** Safe-area edges. SafeAreaView reads real native insets, so under a native header or tab bar the matching edge is already 0. */
+  /** Safe-area edges. Default: all four, minus `top` when a navigation header is showing (iOS 26 reports the full status-bar inset even under a native header, which left a ~60pt gap). */
   edges?: Edge[];
   /** Keep content above the keyboard. Default true for scroll screens. */
   keyboard?: boolean;
@@ -42,6 +43,7 @@ export interface ScreenProps {
 }
 
 const DEFAULT_EDGES: Edge[] = ['top', 'left', 'right', 'bottom'];
+const HEADER_EDGES: Edge[] = ['left', 'right', 'bottom'];
 
 /**
  * Base for every screen: safe area, status-bar style for the theme, optional
@@ -53,7 +55,7 @@ export function Screen({
   scroll = false,
   padded = true,
   topPadding = 0,
-  edges = DEFAULT_EDGES,
+  edges: edgesProp,
   keyboard,
   onRefresh,
   refreshing = false,
@@ -67,6 +69,8 @@ export function Screen({
 }: ScreenProps) {
   const { colors, isDark } = useTheme();
   const { gutter, contentWidth, isTablet } = useResponsive();
+  const headerShown = React.useContext(HeaderShownContext);
+  const edges = edgesProp ?? (headerShown ? HEADER_EDGES : DEFAULT_EDGES);
   const useKeyboard = keyboard ?? scroll;
   // With a footer, the footer pads for the bottom inset itself.
   const safeEdges = footer ? edges.filter(e => e !== 'bottom') : edges;

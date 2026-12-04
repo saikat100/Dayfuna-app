@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Clock, FileText, Mail, MessageCircle, Phone, ShieldCheck, Star } from 'lucide-react-native';
+import { Clock, FileText, Mail, MessageCircle, Phone, ScrollText, ShieldCheck, Star } from 'lucide-react-native';
 import * as bookingApi from '../../api/booking.api';
 import * as chatApi from '../../api/chat.api';
 import { PriceBreakdown } from '../../components/booking/PriceBreakdown';
@@ -33,7 +33,7 @@ import { errorMessage } from '../../api/errors';
 import { formatClock, formatDay, formatDateTime, spokenDay } from '../../lib/dates';
 import { num, plural } from '../../lib/format';
 import { PAYMENT_STATUS_LABEL, guestBookingActions } from '../../lib/status';
-import { locationLine } from '../../lib/stay';
+import { locationLine, refundNote } from '../../lib/stay';
 import type { RootStackParamList, RootStackScreenProps } from '../../navigation/types';
 import { useBadges } from '../../context/BadgeContext';
 import { useTheme } from '../../theme';
@@ -102,6 +102,7 @@ export function BookingDetailScreen({ route }: RootStackScreenProps<'BookingDeta
   const docs = b.documents ?? [];
   const checkInTime = formatClock(service?.checkInTime);
   const checkOutTime = formatClock(service?.checkOutTime);
+  const refund = refundNote(service?.cancellationPolicy);
 
   const openChat = async () => {
     if (busy.current) return;
@@ -238,6 +239,13 @@ export function BookingDetailScreen({ route }: RootStackScreenProps<'BookingDeta
         </View>
 
         <View style={{ gap: 8 }}>
+          <SectionHeader title="Cancellation" />
+          <Card padding={0}>
+            <ListRow icon={ScrollText} title={refund.title} subtitle={refund.body} noChevron />
+          </Card>
+        </View>
+
+        <View style={{ gap: 8 }}>
           <SectionHeader title="Host" />
           <Card padding={0}>
             <ListRow
@@ -283,8 +291,16 @@ export function BookingDetailScreen({ route }: RootStackScreenProps<'BookingDeta
         {actions.canCancel ? (
           <Button title="Cancel booking" variant="ghost" loading={cancelling} onPress={() => setCancelOpen(true)} accessibilityHint="Asks for a reason, then confirms" />
         ) : null}
+        {actions.mustContactHostToCancel ? (
+          <View style={{ gap: 8, padding: 12, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted }}>
+            <Text variant="bodySmall" color="textMuted">
+              The host has confirmed this booking, so only the host can cancel it. Message them if your plans have changed.
+            </Text>
+            <Button title="Message host to cancel" variant="secondary" icon={MessageCircle} loading={opening} onPress={openChat} />
+          </View>
+        ) : null}
       </View>
-      <CancelSheet visible={cancelOpen} onClose={() => setCancelOpen(false)} onContinue={doCancel} />
+      <CancelSheet visible={cancelOpen} onClose={() => setCancelOpen(false)} onContinue={doCancel} policy={service?.cancellationPolicy} />
     </Screen>
   );
 }

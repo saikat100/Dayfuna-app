@@ -8,6 +8,7 @@ import {
   priceUnitLabel,
   propertyTypeForCategory,
   quoteStay,
+  refundNote,
   validateStayRequest,
 } from '../stay';
 
@@ -85,5 +86,19 @@ describe('stay helpers', () => {
     expect(mapsUrl({ latitude: 22.3, longitude: 91.8, address: null, city: null })).toContain('query=22.3,91.8');
     expect(mapsUrl({ latitude: null, longitude: null, address: 'House 1', city: 'Dhaka' })).toContain('House%201%2C%20Dhaka');
     expect(mapsUrl({ latitude: null, longitude: null, address: null, city: null })).toBeNull();
+  });
+});
+
+describe('refundNote', () => {
+  it('uses the listing policy wording and the no-online-payment note', () => {
+    expect(refundNote('FLEXIBLE')).toMatchObject({ title: 'Flexible cancellation' });
+    expect(refundNote('FLEXIBLE').body).toContain('a day or more before check-in');
+    expect(refundNote('MODERATE').body).toContain('about five days');
+    expect(refundNote('STRICT').body).toContain('Refunds are limited');
+    expect(refundNote('STRICT').body).toContain('settled directly with the host');
+  });
+  it('defaults to moderate when the booking has no policy', () => {
+    expect(refundNote(null).title).toBe('Moderate cancellation');
+    expect(refundNote(undefined).title).toBe('Moderate cancellation');
   });
 });

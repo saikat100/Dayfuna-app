@@ -28,7 +28,8 @@ export function ServiceImage({ uri, accessibilityLabel, style, imageStyle, resiz
           source={{ uri: uri as string }}
           resizeMode={resizeMode}
           onError={() => setFailed(true)}
-          style={[{ width: '100%', height: '100%' }, imageStyle]}
+          // Absolute fill: a percentage height under a stretched parent would otherwise let the photo's intrinsic size drive the layout (tall cards on tablets).
+          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, imageStyle]}
           accessibilityIgnoresInvertColors
         />
       ) : (

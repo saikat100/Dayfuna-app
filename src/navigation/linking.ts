@@ -36,6 +36,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       HostReviews: 'agency/reviews',
       Notifications: 'notifications',
       LegalPage: 'legal/:page',
+      BlockedUsers: 'settings/blocked',
       DesignGallery: 'design-gallery',
       Login: 'login',
       Register: 'register',

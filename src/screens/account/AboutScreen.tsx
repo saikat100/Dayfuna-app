@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FileText, Globe, Mail, ShieldCheck, Trash2 } from 'lucide-react-native';
 import { SettingsGroup } from '../../components/account/SettingsGroup';
+import { COMMUNITY_RULES_LONG, COMMUNITY_RULES_TITLE } from '../../lib/moderation';
 import { Bunting, ListRow, Logo, Screen, Text } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { APP_BUILD, APP_VERSION, SUPPORT_EMAIL, WEB_BASE_URL } from '../../config/env';
@@ -34,6 +35,9 @@ export function AboutScreen() {
           <ListRow icon={Mail} title="Contact support" subtitle={SUPPORT_EMAIL} onPress={() => navigation.navigate('LegalPage', { page: 'support' })} />
           <ListRow icon={Globe} title="dayfuna.com" onPress={() => Linking.openURL(WEB_BASE_URL)} noChevron />
         </SettingsGroup>
+        <Text variant="caption" color="textMuted" align="center" style={{ paddingHorizontal: 8 }}>
+          {COMMUNITY_RULES_TITLE}: {COMMUNITY_RULES_LONG}
+        </Text>
         {isAuthenticated ? (
           <SettingsGroup>
             <ListRow icon={Trash2} title="Delete account" subtitle="Permanently remove your account" destructive onPress={() => navigation.navigate('DeleteAccount')} />

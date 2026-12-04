@@ -15,7 +15,7 @@ import { useApi } from '../../hooks/useApi';
 import { useHostAgency } from '../../hooks/useHostAgency';
 import { formatDay, todayISO } from '../../lib/dates';
 import { formatCurrency, plural } from '../../lib/format';
-import { computeHostStats } from '../../lib/host';
+import { computeHostStats, withServerStats } from '../../lib/host';
 import { isStay } from '../../lib/stay';
 import type { HostTabScreenProps, RootStackParamList } from '../../navigation/types';
 import { useTheme } from '../../theme';
@@ -27,11 +27,11 @@ interface DashboardData {
   bookings: Booking[];
 }
 
-async function load(agencyId: number): Promise<DashboardData> {
+async function load(): Promise<DashboardData> {
   const q = (status: Booking['status']) => bookingApi.getBookings({ status, limit: 100, sortBy: 'checkIn', sortOrder: 'desc' });
   const [summary, services, pending, confirmed, inProgress, completed] = await Promise.all([
     agencyApi.getAgencyDashboard(),
-    serviceApi.getMyServices(agencyId, { limit: 100 }),
+    serviceApi.getMyServices({ status: 'active', limit: 100 }),
     q('PENDING'),
     q('CONFIRMED'),
     q('IN_PROGRESS'),
@@ -56,7 +56,7 @@ export function DashboardScreen(_props: HostTabScreenProps<'HostDashboard'>) {
   const { user } = useAuth();
   const { setMode } = useAppMode();
   const { agencyId } = useHostAgency();
-  const { data, error, loading, refreshing, refetch, refresh } = useApi(() => load(agencyId as number), [agencyId], { enabled: !!agencyId });
+  const { data, error, loading, refreshing, refetch, refresh } = useApi(() => load(), [agencyId], { enabled: !!agencyId });
 
   // Pending requests change from other screens: refresh quietly when returning.
   const firstFocus = React.useRef(true);
@@ -70,7 +70,7 @@ export function DashboardScreen(_props: HostTabScreenProps<'HostDashboard'>) {
 
   const today = todayISO();
   const stats = useMemo(
-    () => (data ? computeHostStats(data.bookings, today, data.services.filter(s => isStay(s)).length) : null),
+    () => (data ? withServerStats(computeHostStats(data.bookings, today, data.services.filter(s => isStay(s)).length), data.summary) : null),
     [data, today],
   );
   const openBooking = (id: number) => navigation.navigate('HostBookingDetail', { bookingId: id });

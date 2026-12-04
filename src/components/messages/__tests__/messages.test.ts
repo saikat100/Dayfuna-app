@@ -1,6 +1,6 @@
 import type { Chat, ChatMessage } from '../../../types';
-import { chatCounterpart, isUnread, lastMessagePreview, sortChats } from '../chatModel';
-import { buildThreadItems, dayLabel, mergeServerPage, messageTime, type ThreadMessage } from '../threadModel';
+import { chatCounterpart, isUnread, lastMessagePreview, sortChats, totalUnread, unreadOf } from '../chatModel';
+import { buildThreadItems, dayLabel, findCounterpart, mergeServerPage, messageTime, type ThreadMessage } from '../threadModel';
 
 const NOW = new Date(2026, 11, 5, 12, 0, 0);
 const at = (day: number, h: number, m: number) => new Date(2026, 11, day, h, m).toISOString();
@@ -69,5 +69,33 @@ describe('chat helpers', () => {
     const a = chat({ id: 1, lastMessage: last({ createdAt: at(2, 1, 0) }) });
     const b = chat({ id: 2, lastMessage: last({ createdAt: at(3, 1, 0) }) });
     expect(sortChats([a, b]).map(c => c.id)).toEqual([2, 1]);
+  });
+});
+
+describe('unread counts from the API', () => {
+  const c = (over: Partial<Chat>) => ({ id: 1, bookingId: 1, lastMessage: null, ...over }) as Chat;
+  it('prefers unreadCount over the newest-message guess', () => {
+    expect(unreadOf(c({ unreadCount: 3 }), 'USER')).toBe(3);
+    expect(unreadOf(c({ unreadCount: 0, lastMessage: { id: 1, senderType: 'AGENCY', isRead: false, createdAt: '' } as ChatMessage }), 'USER')).toBe(0);
+    expect(isUnread(c({ unreadCount: 2 }), 'AGENCY')).toBe(true);
+  });
+  it('falls back to the newest message when unreadCount is missing', () => {
+    expect(unreadOf(c({ lastMessage: { id: 1, senderType: 'AGENCY', isRead: false, createdAt: '' } as ChatMessage }), 'USER')).toBe(1);
+  });
+  it('sums the tab badge across chats', () => {
+    expect(totalUnread([c({ unreadCount: 2 }), c({ unreadCount: 0 }), c({ unreadCount: 5 })], 'USER')).toBe(7);
+    expect(totalUnread([], 'USER')).toBe(0);
+  });
+  it('names the guest on host chats from `user`', () => {
+    expect(chatCounterpart(c({ user: { id: 175, name: 'Tariq Biswas', avatar: null } }), 'AGENCY')).toMatchObject({ name: 'Tariq Biswas' });
+  });
+});
+
+describe('findCounterpart', () => {
+  it('reads the other person from their newest message', () => {
+    const list = [msg(3, 'USER', at(5, 9, 3)), msg(2, 'AGENCY', at(5, 9, 2), { senderId: 27, sender: { id: 27, name: 'Nafisa Jahan' } }), msg(1, 'AGENCY', at(5, 9, 1), { senderId: 27 })];
+    expect(findCounterpart(list, 'USER')).toEqual({ id: 27, name: 'Nafisa Jahan' });
+    expect(findCounterpart(list, 'AGENCY')).toBeNull();
+    expect(findCounterpart([], 'USER')).toBeNull();
   });
 });

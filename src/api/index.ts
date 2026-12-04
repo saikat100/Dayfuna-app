@@ -14,3 +14,4 @@ export * as documentApi from './document.api';
 export * as blogApi from './blog.api';
 export * as bannerApi from './banner.api';
 export * as uploadApi from './upload.api';
+export * as reportApi from './report.api';

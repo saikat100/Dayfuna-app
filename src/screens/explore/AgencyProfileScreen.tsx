@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, RefreshControl, View } from 'react-native';
-import { BadgeCheck, Globe, Mail, MapPin, Phone, Star } from 'lucide-react-native';
+import { BadgeCheck, Globe, Mail, MapPin, MoreHorizontal, Phone, ShieldAlert, Star, UserX } from 'lucide-react-native';
 import { agencyApi, reviewApi, serviceApi } from '../../api';
+import { ActionMenu } from '../../components/moderation/ActionMenu';
+import { ReportSheet, type ReportTarget } from '../../components/moderation/ReportSheet';
+import { useAuth } from '../../context/AuthContext';
+import { useBlockUser } from '../../hooks/useBlockUser';
+import { useRequireAuth } from '../../navigation/useRequireAuth';
 import { ReviewItem } from '../../components/service/ReviewItem';
 import { ServiceCard } from '../../components/service/ServiceCard';
 import { ServiceImage } from '../../components/service/ServiceImage';
-import { Avatar, EmptyState, ErrorState, ListRow, Screen, SegmentedControl, Skeleton, Text } from '../../components/ui';
+import { Avatar, EmptyState, ErrorState, IconButton, ListRow, Screen, SegmentedControl, Skeleton, Text } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { useResponsive } from '../../hooks/useBreakpoint';
 import { usePaginatedList } from '../../hooks/usePaginatedList';
@@ -30,10 +35,10 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 /** Host profile: cover, trust signals, about, contact, their stays and guest reviews. */
-export function AgencyProfileScreen({ route }: RootStackScreenProps<'AgencyProfile'>) {
+export function AgencyProfileScreen({ navigation, route }: RootStackScreenProps<'AgencyProfile'>) {
   const { slug } = route.params;
   const { colors, radius } = useTheme();
-  const { columns, gutter } = useResponsive();
+  const { columns, gutter, isTablet, contentWidth } = useResponsive();
   const [tab, setTab] = useState<Tab>('stays');
   const agencyQ = useApi(() => agencyApi.getAgencyBySlug(slug), [slug]);
   const agency = agencyQ.data;
@@ -43,6 +48,24 @@ export function AgencyProfileScreen({ route }: RootStackScreenProps<'AgencyProfi
     enabled: !!agency && tab === 'reviews',
   });
   const active = tab === 'stays' ? stays : reviews;
+  const { user } = useAuth();
+  const requireAuth = useRequireAuth();
+  const blockUser = useBlockUser();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const hostUserId = agency?.userId;
+  const ownProfile = !!user && (user.agency?.id === agency?.id || user.id === hostUserId);
+
+  // Report / block the host from the header (not on your own profile).
+  React.useEffect(() => {
+    navigation.setOptions({
+      headerRight:
+        agency && hostUserId && !ownProfile
+          ? () => <IconButton icon={MoreHorizontal} accessibilityLabel="More options" accessibilityHint="Report or block this host" onPress={() => setMenuOpen(true)} />
+          : undefined,
+    });
+  }, [navigation, agency, hostUserId, ownProfile]);
+  const isOwnReview = (r: Review) => !!user && (r.userId === user.id || r.user?.id === user.id);
 
   if (agencyQ.loading) {
     return (
@@ -74,7 +97,7 @@ export function AgencyProfileScreen({ route }: RootStackScreenProps<'AgencyProfi
   const header = (
     <View>
       <View>
-        <ServiceImage uri={agency.coverImage} style={{ width: '100%', height: 140 }} />
+        <ServiceImage uri={agency.coverImage} style={{ width: '100%', height: isTablet ? 200 : 140, borderRadius: isTablet ? radius.xl : 0 }} />
         <View style={{ paddingHorizontal: gutter, marginTop: -36 }}>
           <View style={{ borderWidth: 3, borderColor: colors.background, borderRadius: radius.xl + 3, alignSelf: 'flex-start', backgroundColor: colors.background }}>
             <Avatar name={agency.name} uri={agency.logo} size={72} />
@@ -150,14 +173,18 @@ export function AgencyProfileScreen({ route }: RootStackScreenProps<'AgencyProfi
         numColumns={stayTab ? columns : 1}
         keyExtractor={i => `${tab}-${i.id}`}
         ListHeaderComponent={header}
-        contentContainerStyle={{ gap: stayTab ? 16 : 20, paddingBottom: 32 }}
+        // Tablets: keep the header and rows in a centred column instead of stretching across the screen.
+        contentContainerStyle={{ gap: stayTab ? 16 : 20, paddingBottom: 32, width: '100%', maxWidth: isTablet ? contentWidth : undefined, alignSelf: 'center' }}
         columnWrapperStyle={stayTab && columns > 1 ? { gap: 16, paddingHorizontal: gutter } : undefined}
         renderItem={({ item }) =>
           stayTab ? (
             <ServiceCard service={item as Service} variant={columns > 1 ? 'grid' : 'list'} style={columns > 1 ? { flex: 1 } : { marginHorizontal: gutter }} />
           ) : (
             <View style={{ paddingHorizontal: gutter }}>
-              <ReviewItem review={item as Review} />
+              <ReviewItem
+                review={item as Review}
+                onReport={isOwnReview(item as Review) ? undefined : () => requireAuth(() => setReporting({ type: 'REVIEW', id: (item as Review).id, label: `the review by ${(item as Review).user?.name ?? 'this guest'}` }), 'Sign in to report a review')}
+              />
             </View>
           )
         }
@@ -192,6 +219,19 @@ export function AgencyProfileScreen({ route }: RootStackScreenProps<'AgencyProfi
         }
         ListFooterComponent={active.loadingMore ? <ActivityIndicator color={colors.primary} style={{ padding: 16 }} accessibilityLabel="Loading more" /> : <View />}
       />
+      <ActionMenu
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        title={agency.name}
+        actions={[
+          { key: 'report', label: `Report ${agency.name}`, icon: ShieldAlert, onPress: () => requireAuth(() => setReporting({ type: 'USER', id: hostUserId as number, label: agency.name }), 'Sign in to report a host') },
+          { key: 'block', label: `Block ${agency.name}`, icon: UserX, destructive: true, onPress: () =>
+              requireAuth(() => {
+                blockUser(hostUserId as number, agency.name);
+              }, 'Sign in to block a host') },
+        ]}
+      />
+      <ReportSheet target={reporting} onClose={() => setReporting(null)} />
     </Screen>
   );
 }

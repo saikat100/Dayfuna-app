@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { CalendarDays } from 'lucide-react-native';
 import { formatDay, nightsBetween, spokenDay } from '../../lib/dates';
 import { plural } from '../../lib/format';
+import { useResponsive } from '../../hooks/useBreakpoint';
 import { useTheme } from '../../theme';
 import type { ISODate } from '../../types';
 import { Pressable, Text } from '../ui';
@@ -10,6 +11,8 @@ import { Pressable, Text } from '../ui';
 /** Check-in / check-out tiles with the night count between them. */
 export function DatePair({ checkIn, checkOut, onPress }: { checkIn?: ISODate | null; checkOut?: ISODate | null; onPress?: () => void }) {
   const { colors, radius } = useTheme();
+  // Narrow phones (iPhone SE, 360dp Android) have no room for the weekday.
+  const weekday = useResponsive().width >= 400;
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
   const Wrapper = onPress ? Pressable : View;
   const label = checkIn && checkOut
@@ -31,9 +34,9 @@ export function DatePair({ checkIn, checkOut, onPress }: { checkIn?: ISODate | n
         backgroundColor: colors.surface,
         overflow: 'hidden',
       }}>
-      <Tile caption="Check-in" value={checkIn ? formatDay(checkIn, true) : 'Add date'} muted={!checkIn} />
+      <Tile caption="Check-in" value={checkIn ? formatDay(checkIn, weekday) : 'Add date'} muted={!checkIn} />
       <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: colors.border }} />
-      <Tile caption="Check-out" value={checkOut ? formatDay(checkOut, true) : 'Add date'} muted={!checkOut} />
+      <Tile caption="Check-out" value={checkOut ? formatDay(checkOut, weekday) : 'Add date'} muted={!checkOut} />
       <View style={{ paddingHorizontal: 12, alignItems: 'center', gap: 2 }}>
         <CalendarDays size={18} color={colors.primary} />
         {nights > 0 ? (
@@ -52,7 +55,7 @@ function Tile({ caption, value, muted }: { caption: string; value: string; muted
       <Text variant="overline" color="textMuted" maxScale={1.2}>
         {caption}
       </Text>
-      <Text variant="label" weight="bold" color={muted ? 'textSubtle' : 'text'} numberOfLines={1}>
+      <Text variant="label" weight="bold" color={muted ? 'textSubtle' : 'text'} numberOfLines={2}>
         {value}
       </Text>
     </View>

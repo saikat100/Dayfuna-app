@@ -1,20 +1,34 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, FlatList, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, KeyboardAvoidingView, Platform, StatusBar, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { FileText, MessageCircle } from 'lucide-react-native';
+import { Ban, FileText, Flag, LifeBuoy, MessageCircle, MoreHorizontal, ShieldAlert, UserX } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as chatApi from '../../api/chat.api';
+import * as userApi from '../../api/user.api';
 import { toApiError } from '../../api/errors';
 import { Composer } from '../../components/messages/Composer';
+import { ActionMenu, type MenuAction } from '../../components/moderation/ActionMenu';
+import { ReportSheet, type ReportTarget } from '../../components/moderation/ReportSheet';
 import { MessageBubble } from '../../components/messages/MessageBubble';
-import { buildThreadItems, mergeServerPage, type ThreadItem, type ThreadMessage } from '../../components/messages/threadModel';
-import { EmptyState, ErrorState, IconButton, Skeleton, Text, useToast } from '../../components/ui';
+import { buildThreadItems, findCounterpart, mergeServerPage, type ThreadItem, type ThreadMessage } from '../../components/messages/threadModel';
+import { Button, EmptyState, ErrorState, IconButton, Skeleton, Text, useToast } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { useBadges } from '../../context/BadgeContext';
 import { useResponsive } from '../../hooks/useBreakpoint';
+import { useBlockUser } from '../../hooks/useBlockUser';
+import { chatBlockBanner, chatBlockFromError, type ChatBlockState } from '../../lib/moderation';
 import type { RootStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
 import type { ApiError } from '../../api/errors';
+
+function ThreadHeaderActions({ onViewBooking, onMenu }: { onViewBooking?: () => void; onMenu: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {onViewBooking ? <IconButton icon={FileText} accessibilityLabel="View booking" onPress={onViewBooking} /> : null}
+      <IconButton icon={MoreHorizontal} accessibilityLabel="Conversation options" accessibilityHint="Report or block this user" onPress={onMenu} />
+    </View>
+  );
+}
 
 const POLL_MS = 4000;
 const PAGE = 30;
@@ -26,7 +40,7 @@ const PAGE = 30;
 export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread'>) {
   const { chatId: paramChatId, bookingId, title } = route.params;
   const { isHost } = useAuth();
-  const { colors, radius } = useTheme();
+  const { colors, radius, isDark } = useTheme();
   const { contentWidth, isTablet } = useResponsive();
   const { refreshBadges } = useBadges();
   const toast = useToast();
@@ -40,24 +54,47 @@ export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [draft, setDraft] = useState('');
+  const [blockState, setBlockState] = useState<ChatBlockState>('none');
+  const [menu, setMenu] = useState<null | { message?: ThreadMessage }>(null);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const [unblocking, setUnblocking] = useState(false);
+  const blockUser = useBlockUser();
   const tempId = useRef(-1);
   const markedUpTo = useRef(0);
   const listRef = useRef<FlatList<ThreadItem>>(null);
 
+  const other = useMemo(() => findCounterpart(messages, side), [messages, side]);
+  // Remember the other person: once blocked their messages stop coming back, so the id would be lost.
+  const otherRef = useRef<{ id: number; name: string } | null>(null);
+  if (other) otherRef.current = other;
+  const otherName = otherRef.current?.name || title || undefined;
+
   useEffect(() => {
     navigation.setOptions({
       title: title ?? 'Conversation',
-      headerRight: bookingId
-        ? () => (
-            <IconButton
-              icon={FileText}
-              accessibilityLabel="View booking"
-              onPress={() => navigation.navigate(isHost ? 'HostBookingDetail' : 'BookingDetail', { bookingId })}
-            />
-          )
-        : undefined,
+      // React Navigation takes a render function here; the component itself lives outside this screen.
+      // eslint-disable-next-line react/no-unstable-nested-components
+      headerRight: () =>
+        React.createElement(ThreadHeaderActions, {
+          onViewBooking: bookingId ? () => navigation.navigate(isHost ? 'HostBookingDetail' : 'BookingDetail', { bookingId }) : undefined,
+          onMenu: () => setMenu({}),
+        }),
     });
   }, [navigation, title, bookingId, isHost]);
+
+  // If we already blocked them (their messages are hidden from us), say so before the first failed send.
+  useEffect(() => {
+    const id = otherRef.current?.id;
+    if (!id || blockState !== 'none') return;
+    let alive = true;
+    userApi
+      .getBlockedUsers()
+      .then(list => alive && list.some(u => u.id === id) && setBlockState('blockedByMe'))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [other?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Resolve the chat id from the booking when we arrive without one.
   useEffect(() => {
@@ -178,7 +215,15 @@ export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread
           const withoutLocal = prev.filter(m => m.id !== local.id);
           return withoutLocal.some(m => m.id === sent.id) ? withoutLocal : [{ ...sent, senderType: side }, ...withoutLocal];
         });
-      } catch {
+      } catch (e) {
+        const blocked = chatBlockFromError(e);
+        if (blocked !== 'none') {
+          // Not a delivery problem: the conversation is closed. Drop the bubble, keep the words.
+          setBlockState(blocked);
+          setMessages(prev => prev.filter(m => m.id !== local.id));
+          setDraft(d => d || local.content || '');
+          return;
+        }
         setMessages(prev => prev.map(m => (m.id === local.id ? { ...m, localState: 'failed' } : m)));
       }
     },
@@ -200,6 +245,50 @@ export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread
     setMessages(prev => [local, ...prev]);
     deliver(local);
   };
+
+  const reportUser = () => {
+    const o = otherRef.current;
+    if (o) setReporting({ type: 'USER', id: o.id, label: o.name || 'this user' });
+  };
+  const block = async () => {
+    const o = otherRef.current;
+    if (o && (await blockUser(o.id, o.name))) setBlockState('blockedByMe');
+  };
+  const unblock = async () => {
+    const o = otherRef.current;
+    if (!o) {
+      navigation.navigate('BlockedUsers');
+      return;
+    }
+    setUnblocking(true);
+    try {
+      await userApi.unblockUser(o.id);
+      setBlockState('none');
+      toast.success(`Unblocked ${o.name || 'this user'}.`);
+    } catch (e) {
+      toast.error(toApiError(e).message);
+    } finally {
+      setUnblocking(false);
+    }
+  };
+
+  const menuActions: MenuAction[] = [
+    ...(menu?.message?.id && menu.message.id > 0
+      ? [{ key: 'msg', label: 'Report this message', icon: Flag, hint: 'Sends it to the Dayfuna team', onPress: () => setReporting({ type: 'MESSAGE', id: menu.message?.id as number, label: 'this message' }) }]
+      : []),
+    ...(otherRef.current
+      ? [
+          { key: 'user', label: `Report ${otherName ?? 'user'}`, icon: ShieldAlert, onPress: reportUser },
+          ...(blockState === 'blockedByMe'
+            ? []
+            : [{ key: 'block', label: `Block ${otherName ?? 'user'}`, icon: UserX, destructive: true, onPress: block }]),
+        ]
+      : []),
+  ];
+
+  if (menuActions.length === 0) {
+    menuActions.push({ key: 'support', label: 'Help and support', icon: LifeBuoy, hint: 'Report a problem to the Dayfuna team', onPress: () => navigation.navigate('LegalPage', { page: 'support' }) });
+  }
 
   const items = useMemo(() => buildThreadItems(messages, side), [messages, side]);
   // "Read" goes under the newest of my messages once the other side has seen it.
@@ -250,6 +339,7 @@ export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread
               endsGroup={item.endsGroup}
               showRead={item.message.id === newestMineId}
               onRetry={() => deliver(item.message)}
+              onReport={item.mine || item.message.localState ? undefined : () => setMenu({ message: item.message })}
             />
           )
         }
@@ -259,9 +349,23 @@ export function ThreadScreen({ navigation, route }: RootStackScreenProps<'Thread
 
   return (
     <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={{ flex: 1 }}>{content}</View>
-        {chatId ? <Composer value={draft} onChangeText={setDraft} onSend={send} /> : null}
+        {blockState !== 'none' ? (
+          <View
+            accessibilityRole="alert"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: colors.warningSoft, borderTopWidth: 1, borderTopColor: colors.border }}>
+            <Ban size={20} color={colors.textOnWarningSoft} />
+            <Text variant="bodySmall" color="textOnWarningSoft" style={{ flex: 1 }}>
+              {chatBlockBanner(blockState, otherName)}
+            </Text>
+            {blockState === 'blockedByMe' ? <Button title="Unblock" size="sm" variant="secondary" loading={unblocking} onPress={unblock} /> : null}
+          </View>
+        ) : null}
+        {chatId ? <Composer value={draft} onChangeText={setDraft} onSend={send} disabled={blockState !== 'none'} placeholder={blockState !== 'none' ? 'Messaging is turned off' : undefined} /> : null}
+        <ActionMenu visible={!!menu} onClose={() => setMenu(null)} title="Options" actions={menuActions} />
+        <ReportSheet target={reporting} onClose={() => setReporting(null)} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

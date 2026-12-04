@@ -25,13 +25,18 @@ describe('booking status', () => {
     expect(bookingStatusTone(undefined)).toBe('neutral');
   });
   it('limits guest actions by status', () => {
-    expect(guestBookingActions('PENDING')).toMatchObject({ canCancel: true, canReview: false });
+    expect(guestBookingActions('PENDING')).toMatchObject({ canCancel: true, mustContactHostToCancel: false, canReview: false });
     expect(guestBookingActions('COMPLETED')).toMatchObject({ canCancel: false, canReview: true });
-    expect(guestBookingActions('CANCELLED')).toEqual({ canCancel: false, canReview: false, canUpload: false });
+    expect(guestBookingActions('CANCELLED')).toEqual({ canCancel: false, mustContactHostToCancel: false, canReview: false, canUpload: false });
+  });
+  it('lets a guest cancel only a pending request (the API refuses CONFIRMED)', () => {
+    expect(guestBookingActions('CONFIRMED')).toMatchObject({ canCancel: false, mustContactHostToCancel: true, canUpload: true });
+    expect(guestBookingActions('IN_PROGRESS').canCancel).toBe(false);
   });
   it('lists host transitions', () => {
-    expect(hostNextStatuses('PENDING')).toEqual(['CONFIRMED', 'REJECTED']);
-    expect(hostNextStatuses('IN_PROGRESS')).toEqual(['COMPLETED']);
+    expect(hostNextStatuses('PENDING')).toEqual(['CONFIRMED', 'CANCELLED']);
+    expect(hostNextStatuses('IN_PROGRESS')).toEqual(['COMPLETED', 'CANCELLED']);
+    ALL.forEach(st => expect(hostNextStatuses(st)).not.toContain('REJECTED'));
     expect(hostNextStatuses('COMPLETED')).toEqual([]);
   });
 });

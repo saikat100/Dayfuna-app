@@ -7,11 +7,12 @@ import { serviceApi } from '../../api';
 import { errorMessage } from '../../api/client';
 import { HostHeader, SwitchToGuestButton } from '../../components/host/HostHeader';
 import { HostListingCard } from '../../components/host/HostListingCard';
-import { Button, CardSkeleton, EmptyState, ErrorState, Screen, useConfirm, useToast } from '../../components/ui';
+import { Button, CardSkeleton, EmptyState, ErrorState, Screen, SegmentedControl, useConfirm, useToast } from '../../components/ui';
 import { useAppMode } from '../../context/AppModeContext';
+import { useAuth } from '../../context/AuthContext';
 import { useResponsive } from '../../hooks/useBreakpoint';
-import { useHostAgency } from '../../hooks/useHostAgency';
 import { usePaginatedList } from '../../hooks/usePaginatedList';
+import { applyActive, emptyListingsCopy, type ListingFilter } from '../../lib/host';
 import type { HostTabScreenProps, RootStackParamList } from '../../navigation/types';
 import type { Service } from '../../types';
 
@@ -22,8 +23,9 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
   const confirm = useConfirm();
   const toast = useToast();
   const { columns } = useResponsive();
-  const { agencyId } = useHostAgency();
-  const list = usePaginatedList(p => serviceApi.getMyServices(agencyId as number, { page: p, limit: 12 }), [agencyId], { enabled: !!agencyId });
+  const { isHost } = useAuth();
+  const [filter, setFilter] = useState<ListingFilter>('all');
+  const list = usePaginatedList(p => serviceApi.getMyServices({ status: filter, page: p, limit: 12 }), [filter], { enabled: isHost });
   const [busyId, setBusyId] = useState<number | null>(null);
 
   const firstFocus = React.useRef(true);
@@ -39,7 +41,7 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
     if (!next) {
       const ok = await confirm({
         title: 'Pause this listing?',
-        message: 'Guests will no longer find or book it, and it leaves this list. Dayfuna support can make it live again.',
+        message: 'Guests will no longer find or book it. You can make it live again whenever you like from this list.',
         confirmLabel: 'Pause listing',
         cancelLabel: 'Keep live',
         destructive: true,
@@ -47,12 +49,18 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
       if (!ok) return;
     }
     setBusyId(s.id);
+    // Optimistic: flip it now, put it back if the server says no.
+    list.setItems(prev => applyActive(prev, s.id, next, filter));
     try {
-      await serviceApi.updateService(s.id, { isActive: next });
-      if (next) list.setItems(prev => prev.map(x => (x.id === s.id ? { ...x, isActive: true } : x)));
-      else list.setItems(prev => prev.filter(x => x.id !== s.id));
+      await serviceApi.setServiceActive(s.id, next);
       toast.success(next ? 'Listing is live.' : 'Listing paused.');
     } catch (e) {
+      list.setItems(prev => {
+        const has = prev.some(x => x.id === s.id);
+        const restored = has ? prev.map(x => (x.id === s.id ? { ...x, isActive: s.isActive } : x)) : [s, ...prev];
+        return restored;
+      });
+      if ((e as { status?: number })?.status === 403) list.setItems(prev => prev.map(x => (x.id === s.id ? { ...x, isActive: false, deactivatedByAdmin: true } : x)));
       toast.error(errorMessage(e));
     } finally {
       setBusyId(null);
@@ -71,6 +79,18 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
   return (
     <Screen>
       {header}
+      <View style={{ paddingBottom: 12 }}>
+        <SegmentedControl
+          accessibilityLabel="Show listings"
+          value={filter}
+          onChange={v => setFilter(v as ListingFilter)}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'active', label: 'Live' },
+            { value: 'inactive', label: 'Paused' },
+          ]}
+        />
+      </View>
       {list.loading ? (
         <View style={{ gap: 12 }} accessibilityRole="progressbar" accessibilityLabel="Loading listings">
           <CardSkeleton />
@@ -94,16 +114,16 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
           ListEmptyComponent={
             <EmptyState
               icon={House}
-              title="No listings yet"
-              message="Add your first apartment, house, hotel room or trip. Guests can book it once it is live."
-              actionLabel="Add a listing"
-              onAction={add}
+              title={emptyListingsCopy(filter).title}
+              message={emptyListingsCopy(filter).message}
+              actionLabel={filter === 'inactive' ? undefined : 'Add a listing'}
+              onAction={filter === 'inactive' ? undefined : add}
             />
           }
           ListFooterComponent={
             <View style={{ gap: 12 }}>
               {list.loadingMore ? <ActivityIndicator accessibilityLabel="Loading more listings" /> : null}
-              {list.items.length > 0 ? <SwitchToGuestButton onPress={() => setMode('guest')} /> : null}
+              {list.items.length > 0 || filter !== 'all' ? <SwitchToGuestButton onPress={() => setMode('guest')} /> : null}
             </View>
           }
           renderItem={({ item }) => (
@@ -114,6 +134,7 @@ export function ListingsScreen(_props: HostTabScreenProps<'HostListings'>) {
                 onEdit={() => navigation.navigate('ListingEditor', { serviceId: item.id })}
                 onAvailability={() => navigation.navigate('Availability', { serviceId: item.id, title: item.title })}
                 onToggleActive={next => toggle(item, next)}
+                onContactSupport={() => navigation.navigate('LegalPage', { page: 'support' })}
               />
             </View>
           )}

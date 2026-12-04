@@ -1,5 +1,6 @@
 import { request, requestPage } from './client';
 import type {
+  CitySummary,
   ISODate,
   PageParams,
   Paginated,
@@ -75,9 +76,22 @@ export const updateService = (id: number, data: ServiceInput) =>
 
 export const deleteService = (id: number) => request<unknown>({ method: 'DELETE', url: `/services/${id}` });
 
-/** Host listings: same list endpoint scoped to the host's agency. */
-export const getMyServices = (agencyId: number, params: PageParams = {}) =>
-  requestPage<Service>({ method: 'GET', url: '/services', params: cleanParams({ ...params, agencyId }) });
+export type MyServicesStatus = 'active' | 'inactive' | 'all';
+
+/** Host listings including paused ones (`GET /services/mine`). Each row carries `deactivatedByAdmin`. */
+export const getMyServices = (params: PageParams & { status?: MyServicesStatus } = {}) =>
+  requestPage<Service>({ method: 'GET', url: '/services/mine', params: cleanParams({ status: 'all', ...params }) });
+
+/**
+ * Pause or resume one of the host's own listings (`PATCH /services/:id/active`).
+ * 403 `This listing was paused by Dayfuna. Contact support.` when an admin paused it.
+ */
+export const setServiceActive = (id: number, isActive: boolean) =>
+  request<Service>({ method: 'PATCH', url: `/services/${id}/active`, data: { isActive } });
+
+/** Cities that have active listings, with a count and a cover photo (`GET /services/cities`). */
+export const getCities = async (): Promise<CitySummary[]> =>
+  (await request<CitySummary[]>({ method: 'GET', url: '/services/cities' })) ?? [];
 
 const dateOnly = (v: string): ISODate => String(v).slice(0, 10);
 

@@ -13,10 +13,12 @@ export interface MessageBubbleProps {
   /** Show "Read" under the last message the other side has seen. */
   showRead?: boolean;
   onRetry?: () => void;
+  /** Long-press (or the screen reader action) on the other person's message opens report options. */
+  onReport?: () => void;
 }
 
 /** Chat bubble. Grouped bubbles tighten their corners and only the last one shows the time. */
-export function MessageBubble({ message, mine, startsGroup, endsGroup, showRead, onRetry }: MessageBubbleProps) {
+export function MessageBubble({ message, mine, startsGroup, endsGroup, showRead, onRetry, onReport }: MessageBubbleProps) {
   const { colors } = useTheme();
   const failed = message.localState === 'failed';
   const sending = message.localState === 'sending';
@@ -46,19 +48,29 @@ export function MessageBubble({ message, mine, startsGroup, endsGroup, showRead,
         borderTopRightRadius: !mine || startsGroup ? big : small,
         borderBottomRightRadius: !mine || endsGroup ? big : small,
       }}>
-      <Text variant="body" color={fg} selectable>
+      <Text variant="body" color={fg} selectable={mine}>
         {message.content}
       </Text>
     </View>
   );
 
+  const reportable = !mine && !!onReport;
   return (
     <View
       accessible
       accessibilityLabel={`${mine ? 'You' : message.sender?.name ?? 'Them'}, ${when}: ${message.content}${failed || sending ? `. ${caption}` : ''}`}
+      accessibilityHint={reportable ? 'Long press to report this message' : undefined}
+      accessibilityActions={reportable ? [{ name: 'report', label: 'Report message' }] : undefined}
+      onAccessibilityAction={e => {
+        if (e.nativeEvent.actionName === 'report') onReport?.();
+      }}
       style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: startsGroup ? 10 : 2, paddingHorizontal: 12 }}>
       {failed && onRetry ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Message not sent. Tap to retry" onPress={onRetry} style={{ alignItems: 'flex-end' }}>
+          {bubble}
+        </Pressable>
+      ) : reportable ? (
+        <Pressable accessibilityRole="none" accessible={false} onLongPress={onReport} delayLongPress={350} style={{ maxWidth: '100%' }}>
           {bubble}
         </Pressable>
       ) : (

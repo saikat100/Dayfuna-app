@@ -1,6 +1,11 @@
 import {
+  applyActive,
   blockRangeText,
+  completeBlockedNote,
   computeHostStats,
+  emptyListingsCopy,
+  listingState,
+  withServerStats,
   dayState,
   hostBookingActions,
   inclusiveDays,
@@ -11,7 +16,7 @@ import {
   rangeHitsBooking,
   timingHint,
 } from '../host';
-import type { Booking } from '../../types';
+import type { Booking, Service } from '../../types';
 
 const b = (o: Partial<Booking>): Booking =>
   ({ id: 1, status: 'CONFIRMED', totalAmount: '1000', checkIn: '2026-12-05T00:00:00.000Z', checkOut: '2026-12-07T00:00:00.000Z', ...o }) as Booking;
@@ -33,6 +38,57 @@ describe('hostBookingActions', () => {
   });
   it('offers nothing on closed bookings', () => {
     (['COMPLETED', 'CANCELLED', 'REFUNDED', 'REJECTED'] as const).forEach(s => expect(hostBookingActions(s)).toEqual([]));
+  });
+});
+
+describe('complete before check-in', () => {
+  it('hides Complete until the check-in day (the API returns 422)', () => {
+    expect(hostBookingActions('IN_PROGRESS', { checkIn: '2026-12-10T00:00:00.000Z', today: '2026-12-05' })).toEqual([]);
+    expect(hostBookingActions('IN_PROGRESS', { checkIn: '2026-12-05T00:00:00.000Z', today: '2026-12-05' }).map(a => a.key)).toEqual(['complete']);
+    expect(hostBookingActions('IN_PROGRESS', { checkIn: null, today: '2026-12-05' }).map(a => a.key)).toEqual(['complete']);
+  });
+  it('explains why', () => {
+    const fmt = (iso: string) => `on ${iso}`;
+    expect(completeBlockedNote('IN_PROGRESS', { checkIn: '2026-12-10', today: '2026-12-05' }, fmt)).toBe('You can complete this stay from on 2026-12-10, the check-in day.');
+    expect(completeBlockedNote('IN_PROGRESS', { checkIn: '2026-12-01', today: '2026-12-05' }, fmt)).toBeNull();
+    expect(completeBlockedNote('CONFIRMED', { checkIn: '2026-12-10', today: '2026-12-05' }, fmt)).toBeNull();
+  });
+});
+
+describe('server dashboard numbers', () => {
+  const local = computeHostStats([b({ status: 'CONFIRMED', totalAmount: '3000' })], '2026-12-05', 2);
+  it('prefers the server month and bars', () => {
+    const out = withServerStats(local, {
+      monthlyRevenue: [{ month: '2026-11', revenue: 10250, bookings: 1 }, { month: '2026-12', revenue: 16400, bookings: 1 }],
+      currentMonth: { month: '2026-12', revenue: 16400, bookings: 1, occupiedNights: 3, occupancyPercent: 3 },
+    });
+    expect(out).toMatchObject({ monthEarnings: 16400, monthBookings: 1, occupancy: 3, monthLabelShort: 'Dec' });
+    expect(out.bars).toEqual([{ key: '2026-11', label: 'Nov', amount: 10250 }, { key: '2026-12', label: 'Dec', amount: 16400 }]);
+    expect(out.arrivals).toBe(local.arrivals);
+  });
+  it('falls back to the on-device numbers when the server sends none', () => {
+    expect(withServerStats(local, {})).toEqual(local);
+    expect(withServerStats(local, null)).toBe(local);
+  });
+});
+
+describe('listing pause state', () => {
+  const svc = (o: Partial<Service>) => ({ id: 1, isActive: true, deactivatedByAdmin: false, ...o }) as Service;
+  it('tells live, paused and paused by Dayfuna apart', () => {
+    expect(listingState(svc({}))).toMatchObject({ label: 'Live', canResume: false });
+    expect(listingState(svc({ isActive: false }))).toMatchObject({ label: 'Paused', canResume: true, pausedByDayfuna: false });
+    expect(listingState(svc({ isActive: false, deactivatedByAdmin: true }))).toMatchObject({ label: 'Paused by Dayfuna', canResume: false, pausedByDayfuna: true });
+  });
+  it('updates or drops the row for the active filter', () => {
+    const items = [svc({ id: 1 }), svc({ id: 2, isActive: false })];
+    expect(applyActive(items, 1, false, 'all').map(x => [x.id, x.isActive])).toEqual([[1, false], [2, false]]);
+    expect(applyActive(items, 1, false, 'active').map(x => x.id)).toEqual([]);
+    expect(applyActive(items, 2, true, 'inactive').map(x => x.id)).toEqual([]);
+    expect(applyActive(items, 2, true, 'active').map(x => x.id)).toEqual([1, 2]);
+  });
+  it('has copy per filter', () => {
+    expect(emptyListingsCopy('inactive').title).toBe('No paused listings');
+    expect(emptyListingsCopy('all').title).toBe('No listings yet');
   });
 });
 

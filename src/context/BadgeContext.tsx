@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState } from 'react-native';
 import * as chatApi from '../api/chat.api';
 import * as notificationApi from '../api/notification.api';
+import { totalUnread } from '../components/messages/chatModel';
 import { useAuth } from './AuthContext';
 
 interface BadgeContextType {
@@ -19,7 +20,7 @@ const BadgeContext = createContext<BadgeContextType>({
 
 const POLL_MS = 60000;
 
-/** Tab badges: unread notifications and unread chats, polled while the app is in the foreground. */
+/** Tab badges: unread notifications and unread messages, polled while the app is in the foreground. */
 export function BadgeProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, role } = useAuth();
   const [unreadNotifications, setNotifications] = useState(0);
@@ -36,7 +37,7 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
         (mine === 'AGENCY' ? chatApi.getAgencyChats() : chatApi.getMyChats()).catch(() => []),
       ]);
       setNotifications(count);
-      setMessages(chats.filter(c => c.lastMessage && !c.lastMessage.isRead && c.lastMessage.senderType !== mine).length);
+      setMessages(totalUnread(chats, mine));
     } finally {
       inFlight.current = false;
     }

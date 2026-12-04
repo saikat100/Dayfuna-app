@@ -131,3 +131,7 @@ Check with `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` and `npx -y 
 
 
 > Update (foundation rebuild): the Layout, Auth and Navigation sections above describe the OLD app. Current structure, shared components, API layer, tokens and navigation are documented in `MOBILE.md` ("Foundation API"). Tokens now live in Keychain/Keystore (`react-native-keychain`), not AsyncStorage.
+
+## Store submission
+
+See `STORE_LISTING.md` for store copy, screenshots, review notes, privacy answers, release checklist and known review risks (and `MOBILE.md` for the build log).

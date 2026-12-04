@@ -6,6 +6,9 @@ import type { CancellationPolicy, PriceType, PropertyType, Service, ServiceCateg
 import { num } from './format';
 import { isStay, propertyTypeForCategory } from './stay';
 
+/** The API accepts at most 30 gallery URLs. */
+export const MAX_LISTING_PHOTOS = 30;
+
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** A text field holding an optional whole number ('' = not set). */
@@ -44,7 +47,7 @@ export const listingSchema = z
       .refine(v => v === '' || (Number.isFinite(Number(v)) && Number(v) >= 0), 'Cleaning fee cannot be negative'),
     houseRules: z.string().trim().max(5000, 'House rules are too long (5000 characters)'),
     cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'STRICT']),
-    photos: z.array(z.string()).max(20, 'Add up to 20 photos'),
+    photos: z.array(z.string()).max(MAX_LISTING_PHOTOS, `Add up to ${MAX_LISTING_PHOTOS} photos`),
   })
   .superRefine((v, ctx) => {
     if (v.minNights && v.maxNights && Number(v.maxNights) < Number(v.minNights)) {
@@ -121,8 +124,12 @@ export function resolvePropertyType(
 
 const intOrNull = (v: string) => (v.trim() === '' ? null : Number(v));
 
-/** Payload for `POST/PATCH /services`. Stay-only fields are sent only for stays. */
-export function formToInput(v: ListingFormValues, propertyType: PropertyType | null): ServiceInput {
+/**
+ * Payload for `POST/PATCH /services`. Stay-only fields are sent only for stays.
+ * Photos go as `thumbnail` (the first) and `gallery` (all of them); when an edit
+ * removes every photo they are cleared (`null` / `[]`).
+ */
+export function formToInput(v: ListingFormValues, propertyType: PropertyType | null, editing = false): ServiceInput {
   const stay = isStay({ propertyType });
   const priceType = stay ? 'PER_NIGHT' : v.priceType === 'FIXED' ? 'FIXED' : 'PER_PERSON';
   const input: ServiceInput = {
@@ -132,7 +139,7 @@ export function formToInput(v: ListingFormValues, propertyType: PropertyType | n
     price: Number(v.price),
     priceType,
     currency: 'BDT',
-    ...(v.photos.length > 0 ? { thumbnail: v.photos[0], gallery: v.photos } : {}),
+    ...(v.photos.length > 0 ? { thumbnail: v.photos[0], gallery: v.photos } : editing ? { thumbnail: null, gallery: [] } : {}),
   };
   if (propertyType) {
     Object.assign(input, {

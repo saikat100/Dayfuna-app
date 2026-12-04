@@ -1,6 +1,6 @@
 // Host-mode domain logic. Pure and dependency-free so it is unit tested.
 
-import type { Booking, BookingStatus, ISODate, Service, ServiceBlock, UnavailableRange } from '../types';
+import type { AgencyDashboard, Booking, BookingStatus, ISODate, Service, ServiceBlock, UnavailableRange } from '../types';
 import { addDays, daysInMonth, nightsBetween, parseISODate, toISODate } from './dates';
 import { num } from './format';
 
@@ -23,8 +23,26 @@ export interface HostAction {
   confirmMessage: string;
 }
 
+export interface HostActionContext {
+  /** Booking check-in (ISO date or datetime); stays cannot be completed before this day. */
+  checkIn?: string | null;
+  today?: ISODate;
+}
+
+/** True when the API would refuse COMPLETED because the stay has not started yet (422). */
+export function completeBlockedUntilCheckIn(ctx?: HostActionContext): boolean {
+  const ci = day(ctx?.checkIn);
+  return !!ci && !!ctx?.today && ci > ctx.today;
+}
+
+/** Sentence explaining why Complete is not offered yet, or null. */
+export function completeBlockedNote(status: BookingStatus, ctx: HostActionContext | undefined, fmt: (iso: ISODate) => string): string | null {
+  if (status !== 'IN_PROGRESS' || !completeBlockedUntilCheckIn(ctx)) return null;
+  return `You can complete this stay from ${fmt(day(ctx?.checkIn))}, the check-in day.`;
+}
+
 /** What a host may do next. Mirrors the backend transition rules in `booking.service.ts`. */
-export function hostBookingActions(status: BookingStatus): HostAction[] {
+export function hostBookingActions(status: BookingStatus, ctx?: HostActionContext): HostAction[] {
   switch (status) {
     case 'PENDING':
       return [
@@ -73,6 +91,7 @@ export function hostBookingActions(status: BookingStatus): HostAction[] {
         },
       ];
     case 'IN_PROGRESS':
+      if (completeBlockedUntilCheckIn(ctx)) return [];
       return [
         {
           key: 'complete',
@@ -218,6 +237,32 @@ export function computeHostStats(bookings: Booking[], today: ISODate, stayListin
   };
 }
 
+/**
+ * Prefers the server's numbers (`monthlyRevenue`, `currentMonth` from
+ * `/agencies/dashboard`) and keeps the on-device ones for anything the server
+ * did not send (older backend or a failed field).
+ */
+export function withServerStats(local: HostStats, server: Pick<AgencyDashboard, 'monthlyRevenue' | 'currentMonth'> | null | undefined): HostStats {
+  if (!server) return local;
+  const out: HostStats = { ...local };
+  const cm = server.currentMonth;
+  if (cm && Number.isFinite(Number(cm.revenue))) {
+    out.monthEarnings = num(cm.revenue);
+    out.monthBookings = Number(cm.bookings) || 0;
+    out.occupancy = Math.max(0, Math.min(100, Math.round(Number(cm.occupancyPercent) || 0)));
+    const idx = Number(String(cm.month).slice(5, 7)) - 1;
+    if (idx >= 0 && idx < 12) out.monthLabelShort = MONTH_SHORT[idx];
+  }
+  const rows = server.monthlyRevenue;
+  if (Array.isArray(rows) && rows.length > 0) {
+    out.bars = rows.map(r => {
+      const idx = Number(String(r.month).slice(5, 7)) - 1;
+      return { key: r.month, label: MONTH_SHORT[idx] ?? r.month, amount: num(r.revenue) };
+    });
+  }
+  return out;
+}
+
 // ─── Availability ────────────────────────────────────────────────────────────
 
 export type HostDayState = 'free' | 'booked' | 'blocked' | 'past';
@@ -269,4 +314,42 @@ export function listingFacts(s: Pick<Service, 'bedrooms' | 'bathrooms' | 'maxGue
   if (s.bathrooms != null) parts.push(`${s.bathrooms} ${s.bathrooms === 1 ? 'bath' : 'baths'}`);
   if (s.maxGuests != null) parts.push(`${s.maxGuests} ${s.maxGuests === 1 ? 'guest' : 'guests'}`);
   return parts.join(' · ');
+}
+
+// ─── Pausing and resuming ────────────────────────────────────────────────────
+
+export type ListingFilter = 'all' | 'active' | 'inactive';
+
+export const PAUSED_BY_DAYFUNA = 'Paused by Dayfuna. Contact support.';
+
+export interface ListingState {
+  live: boolean;
+  /** Dayfuna paused it: the host cannot resume it (the API answers 403). */
+  pausedByDayfuna: boolean;
+  canResume: boolean;
+  label: 'Live' | 'Paused' | 'Paused by Dayfuna';
+}
+
+export function listingState(s: Pick<Service, 'isActive' | 'deactivatedByAdmin'>): ListingState {
+  const pausedByDayfuna = !s.isActive && !!s.deactivatedByAdmin;
+  return {
+    live: !!s.isActive,
+    pausedByDayfuna,
+    canResume: !s.isActive && !pausedByDayfuna,
+    label: s.isActive ? 'Live' : pausedByDayfuna ? 'Paused by Dayfuna' : 'Paused',
+  };
+}
+
+/** Applies a pause/resume to the visible list, dropping the row when it no longer matches the filter. */
+export function applyActive(items: Service[], id: number, isActive: boolean, filter: ListingFilter): Service[] {
+  const next = items.map(x => (x.id === id ? { ...x, isActive } : x));
+  if (filter === 'all') return next;
+  return next.filter(x => (filter === 'active' ? x.isActive : !x.isActive));
+}
+
+/** Empty-state copy per filter. */
+export function emptyListingsCopy(filter: ListingFilter): { title: string; message: string } {
+  if (filter === 'active') return { title: 'Nothing live right now', message: 'Resume a paused listing or add a new one so guests can book it.' };
+  if (filter === 'inactive') return { title: 'No paused listings', message: 'Listings you pause show up here, and you can make them live again any time.' };
+  return { title: 'No listings yet', message: 'Add your first apartment, house, hotel room or trip. Guests can book it once it is live.' };
 }

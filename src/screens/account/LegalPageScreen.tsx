@@ -4,6 +4,9 @@ import { ExternalLink, Mail } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
 import { Button, Screen, Skeleton, Text } from '../../components/ui';
 import { LEGAL_URLS, SUPPORT_EMAIL } from '../../config/env';
+import { useIsOnline } from '../../hooks/useNetworkStatus';
+import { LEGAL_INJECTED_JS, LEGAL_READY, isInAppLegalUrl } from '../../lib/legalWeb';
+import { COMMUNITY_RULES_LONG, COMMUNITY_RULES_SHORT, COMMUNITY_RULES_TITLE } from '../../lib/moderation';
 import type { LegalPageKey, RootStackScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme';
 
@@ -14,19 +17,43 @@ const BLURB: Record<LegalPageKey, string> = {
   support: 'Questions about a booking, your account or a host? Write to us and we will get back to you.',
 };
 
-/** In-app view of the web page, with a native fallback when it cannot load (offline or the page is down). */
+const LOAD_TIMEOUT_MS = 20000;
+/** If the page body never reports in (the site changed), show it anyway after this long. */
+const READY_FALLBACK_MS = 2500;
+
+/**
+ * In-app view of the live dayfuna.com page (`/privacy`, `/terms`, `/contact`) with the
+ * site's own header, footer and draft notice hidden. Falls back to a native screen
+ * with retry / browser / email when it cannot load (offline, 4xx/5xx, timeout).
+ */
 export function LegalPageScreen({ navigation, route }: RootStackScreenProps<'LegalPage'>) {
   const page = route.params.page;
   const url = LEGAL_URLS[page];
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
+  const online = useIsOnline();
   const [failed, setFailed] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const showRules = page !== 'privacy';
 
   useEffect(() => {
     navigation.setOptions({ title: TITLE[page] });
   }, [navigation, page]);
 
-  if (failed) {
+  // A page that never finishes is as bad as one that fails.
+  useEffect(() => {
+    if (failed || ready) return;
+    const t = setTimeout(() => setFailed(true), LOAD_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [failed, ready, attempt]);
+
+  const retry = () => {
+    setFailed(false);
+    setReady(false);
+    setAttempt(n => n + 1);
+  };
+
+  if (failed || !online) {
     return (
       <Screen scroll topPadding={16}>
         <View style={{ gap: 16 }}>
@@ -36,10 +63,17 @@ export function LegalPageScreen({ navigation, route }: RootStackScreenProps<'Leg
           <Text variant="body" color="textMuted">
             {BLURB[page]}
           </Text>
-          <Text variant="bodySmall" color="textMuted">
-            The page could not be loaded right now. Check your connection, or open it in your browser.
+          {showRules ? (
+            <View style={{ padding: 12, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted }}>
+              <Text variant="bodySmall" color="textMuted">
+                {COMMUNITY_RULES_TITLE}: {COMMUNITY_RULES_LONG}
+              </Text>
+            </View>
+          ) : null}
+          <Text variant="bodySmall" color="textMuted" accessibilityLiveRegion="polite">
+            {online ? 'The page could not be loaded right now. Try again, or open it in your browser.' : 'You are offline. Connect to the internet to read the full page.'}
           </Text>
-          <Button title="Try again" variant="secondary" onPress={() => { setFailed(false); setLoading(true); }} />
+          <Button title="Try again" variant="secondary" onPress={retry} />
           <Button title="Open in browser" icon={ExternalLink} variant="ghost" onPress={() => Linking.openURL(url)} />
           <Button title={`Email ${SUPPORT_EMAIL}`} icon={Mail} variant="ghost" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
         </View>
@@ -50,30 +84,51 @@ export function LegalPageScreen({ navigation, route }: RootStackScreenProps<'Leg
   return (
     <Screen padded={false} edges={['left', 'right', 'bottom']}>
       <WebView
+        key={attempt}
         source={{ uri: url }}
         style={{ flex: 1, backgroundColor: colors.background }}
-        onLoadEnd={() => setLoading(false)}
+        injectedJavaScriptBeforeContentLoaded={LEGAL_INJECTED_JS}
+        injectedJavaScriptBeforeContentLoadedForMainFrameOnly
+        onMessage={e => {
+          if (e.nativeEvent.data === LEGAL_READY) setReady(true);
+        }}
+        // Safety net when the page body marker never arrives.
+        onLoadEnd={() => setTimeout(() => setReady(true), READY_FALLBACK_MS)}
         onError={() => setFailed(true)}
         onHttpError={e => {
           if (e.nativeEvent.statusCode >= 400) setFailed(true);
         }}
-        // Stay on dayfuna.com inside the app; anything else opens in the system browser.
+        onContentProcessDidTerminate={retry}
+        onRenderProcessGone={retry}
+        setSupportMultipleWindows={false}
+        // Stay on this page inside the app; any other link opens in the system browser.
         onShouldStartLoadWithRequest={req => {
-          if (req.url.startsWith(url) || req.url.startsWith('about:')) return true;
-          if (req.url.startsWith('mailto:') || req.url.startsWith('tel:') || !req.url.startsWith('https://dayfuna.com')) {
-            Linking.openURL(req.url).catch(() => {});
-            return false;
-          }
-          return true;
+          if (isInAppLegalUrl(req.url, url)) return true;
+          Linking.openURL(req.url).catch(() => undefined);
+          return false;
         }}
         accessibilityLabel={TITLE[page]}
       />
-      {loading ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, padding: 16, gap: 12, backgroundColor: colors.background }}>
+      {showRules ? (
+        <View style={{ paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.surfaceMuted, borderTopWidth: 1, borderTopColor: colors.border }}>
+          <Text variant="caption" color="textMuted">
+            {COMMUNITY_RULES_TITLE}: {COMMUNITY_RULES_SHORT}
+          </Text>
+        </View>
+      ) : null}
+      {!ready ? (
+        <View
+          pointerEvents="none"
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Loading ${TITLE[page]}`}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, padding: 16, gap: 12, backgroundColor: colors.background }}>
           <Skeleton height={28} width="60%" />
           <Skeleton height={14} />
           <Skeleton height={14} />
           <Skeleton height={14} width="80%" />
+          <Skeleton height={14} />
+          <Skeleton height={14} width="70%" />
         </View>
       ) : null}
     </Screen>

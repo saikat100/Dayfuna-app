@@ -9,7 +9,8 @@ import { FormAlert } from '../../components/auth/FormAlert';
 import { FormField } from '../../components/auth/FormField';
 import { mapAuthError } from '../../components/auth/authErrors';
 import { editProfileSchema, type EditProfileForm } from '../../components/auth/schemas';
-import { Avatar, Button, Input, Screen, StickyFooterBar, Text, useToast, type TextInputHandle } from '../../components/ui';
+import { AvatarPicker } from '../../components/account/AvatarPicker';
+import { Button, Input, Screen, StickyFooterBar, useToast, type TextInputHandle } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
 import { haptic } from '../../lib/haptics';
 import type { RootStackScreenProps } from '../../navigation/types';
@@ -21,6 +22,7 @@ export function EditProfileScreen({ navigation }: RootStackScreenProps<'EditProf
   const toast = useToast();
   const phoneRef = useRef<TextInputHandle>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [newAvatar, setNewAvatar] = useState<string | null>(null);
   const { control, handleSubmit, setError, formState } = useForm<EditProfileForm>({
     resolver: zodResolver(editProfileSchema),
     defaultValues: { name: user?.name ?? '', phone: user?.phone ?? '' },
@@ -29,8 +31,8 @@ export function EditProfileScreen({ navigation }: RootStackScreenProps<'EditProf
   const submitForm = handleSubmit(async v => {
     setFormError(null);
     try {
-      const updated = await userApi.updateProfile({ name: v.name.trim(), phone: v.phone.trim() });
-      updateUser({ name: updated.name, phone: updated.phone });
+      const updated = await userApi.updateProfile({ name: v.name.trim(), phone: v.phone.trim(), ...(newAvatar ? { avatar: newAvatar } : {}) });
+      updateUser({ name: updated.name, phone: updated.phone, avatar: updated.avatar });
       haptic('success');
       toast.success('Profile saved');
       navigation.goBack();
@@ -51,13 +53,11 @@ export function EditProfileScreen({ navigation }: RootStackScreenProps<'EditProf
       topPadding={16}
       footer={
         <StickyFooterBar>
-          <Button title="Save changes" size="lg" fullWidth loading={formState.isSubmitting} disabled={!formState.isDirty} onPress={onSubmit} />
+          <Button title="Save changes" size="lg" fullWidth loading={formState.isSubmitting} disabled={!formState.isDirty && !newAvatar} onPress={onSubmit} />
         </StickyFooterBar>
       }>
       <View style={{ gap: 16 }}>
-        <View style={{ alignItems: 'center', gap: 8, paddingVertical: 8 }}>
-          <Avatar name={user?.name} uri={user?.avatar} size={88} />
-        </View>
+        <AvatarPicker name={user?.name} uri={user?.avatar} pendingUri={newAvatar} onUploaded={url => { setNewAvatar(url); setFormError(null); }} />
         <FormAlert message={formError} />
         <FormField
           control={control}
@@ -87,9 +87,6 @@ export function EditProfileScreen({ navigation }: RootStackScreenProps<'EditProf
           onChangeValue={() => setFormError(null)}
         />
         <Input label="Email" value={user?.email ?? ''} editable={false} hint="Your email is your sign-in and cannot be changed here." />
-        <Text variant="caption" color="textSubtle">
-          Profile photos are not available yet.
-        </Text>
       </View>
     </Screen>
   );

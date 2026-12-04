@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Image, RefreshControl, ScrollView, StatusBar, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bannerApi, blogApi, categoryApi, serviceApi } from '../../api';
@@ -25,8 +25,10 @@ const STREET_ORDER = ['APARTMENT', 'HOUSE', 'HOTEL_ROOM', 'TRAVEL_PACKAGE'];
 
 /** Explore tab: hero + search entry, categories, featured and new stays, destinations, stories, banners. */
 export function HomeScreen({ navigation }: GuestTabScreenProps<'Explore'>) {
-  const { colors, radius } = useTheme();
+  const { colors, radius, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const heroH = useRef(400);
+  const [pastHero, setPastHero] = useState(false);
   const { gutter, contentWidth, isTablet, columns, tileColumns } = useResponsive();
   const { isAuthenticated } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
@@ -108,13 +110,18 @@ export function HomeScreen({ navigation }: GuestTabScreenProps<'Explore'>) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={pastHero && !isDark ? 'dark-content' : 'light-content'} />
       <ScrollView
+        scrollEventThrottle={32}
+        onScroll={e => {
+          const past = e.nativeEvent.contentOffset.y > heroH.current - insets.top;
+          if (past !== pastHero) setPastHero(past);
+        }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshAll} tintColor={palette.scales.marigold[400]} colors={[colors.primary]} progressViewOffset={insets.top} />}>
         {/* Hero */}
-        <View style={{ backgroundColor: HERO_BG, paddingTop: insets.top + 16 }}>
+        <View style={{ backgroundColor: HERO_BG, paddingTop: insets.top + 16 }} onLayout={e => (heroH.current = e.nativeEvent.layout.height)}>
           <View style={{ width: '100%', maxWidth: contentWidth, alignSelf: 'center', paddingHorizontal: gutter }}>
             <Image source={WORDMARK} accessibilityLabel="Dayfuna" accessibilityRole="image" resizeMode="contain" style={{ height: 36, width: 36 * (926 / 269), marginBottom: 20, marginLeft: -4 }} />
             <Text variant="display" accessibilityRole="header" style={{ color: palette.paper, fontSize: isTablet ? 46 : 36, lineHeight: isTablet ? 52 : 42 }}>
@@ -232,6 +239,9 @@ export function HomeScreen({ navigation }: GuestTabScreenProps<'Explore'>) {
           ) : null}
         </View>
       </ScrollView>
+      {pastHero ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: colors.background }} />
+      ) : null}
     </View>
   );
 }

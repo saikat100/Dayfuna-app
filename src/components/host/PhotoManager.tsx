@@ -3,11 +3,12 @@ import { ActivityIndicator, Alert, Image, Platform, PermissionsAndroid, View } f
 import { launchCamera, launchImageLibrary, type Asset } from 'react-native-image-picker';
 import { Camera, ChevronLeft, ChevronRight, ImagePlus, Star, X } from 'lucide-react-native';
 import { uploadImage } from '../../api/upload.api';
+import { MAX_LISTING_PHOTOS } from '../../lib/listingForm';
 import { errorMessage } from '../../api/client';
 import { useTheme } from '../../theme';
 import { Button, IconButton, Text, useToast } from '../ui';
 
-const MAX_PHOTOS = 20;
+const MAX_PHOTOS = MAX_LISTING_PHOTOS;
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export interface PhotoManagerProps {
