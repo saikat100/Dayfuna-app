@@ -13,7 +13,7 @@ function isPref(v: unknown): v is AppearancePref {
 }
 
 /** `system` hands control back to the OS; light/dark force the whole app, native controls included. */
-export function applyAppearance(pref: AppearancePref): void {
+function applyAppearance(pref: AppearancePref): void {
   Appearance.setColorScheme(pref === 'system' ? 'auto' : pref);
 }
 

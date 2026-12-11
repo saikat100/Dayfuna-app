@@ -6,7 +6,7 @@ import { useResponsive } from '../../hooks/useBreakpoint';
 import { fonts, typeScale, useTheme } from '../../theme';
 import { Pressable } from '../ui';
 
-export const MAX_MESSAGE_LENGTH = 2000;
+const MAX_MESSAGE_LENGTH = 2000;
 
 export interface ComposerProps {
   value: string;

@@ -10,7 +10,7 @@ import type { Booking } from '../../types';
 import { ServiceImage } from '../service/ServiceImage';
 import { Card, StatusPill, Text } from '../ui';
 
-export function tripSpokenSummary(b: Booking): string {
+function tripSpokenSummary(b: Booking): string {
   const parts = [b.service?.title ?? 'Booking', bookingStatusLabel(b.status)];
   const range = formatDateRange(b.checkIn, b.checkOut);
   if (range) parts.push(range);

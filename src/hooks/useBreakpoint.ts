@@ -5,7 +5,7 @@ import { GUTTER, MAX_CONTENT_WIDTH } from '../theme';
 export type Breakpoint = 'phoneSmall' | 'phone' | 'tablet';
 
 /** < 360dp: iPhone SE/mini-class and 320dp Android. >= 600dp: tablets and unfolded foldables. */
-export const BREAKPOINTS = { phone: 360, tablet: 600 } as const;
+const BREAKPOINTS = { phone: 360, tablet: 600 } as const;
 
 export function getBreakpoint(width: number): Breakpoint {
   if (width >= BREAKPOINTS.tablet) return 'tablet';
@@ -59,10 +59,4 @@ export function getResponsive(width: number, height: number): ResponsiveInfo {
 export function useResponsive(): ResponsiveInfo {
   const { width, height } = useWindowDimensions();
   return useMemo(() => getResponsive(width, height), [width, height]);
-}
-
-/** Just the breakpoint name. */
-export function useBreakpoint(): Breakpoint {
-  const { width } = useWindowDimensions();
-  return getBreakpoint(width);
 }

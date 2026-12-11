@@ -5,7 +5,7 @@ import type { CancellationPolicy, ISODate, PropertyType, Service } from '../type
 import { nightsBetween } from './dates';
 import { formatCurrency, num, plural } from './format';
 
-export { num, plural };
+;
 
 // ─── Property types ──────────────────────────────────────────────────────────
 

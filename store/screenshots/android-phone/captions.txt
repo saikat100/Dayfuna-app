@@ -1,0 +1,11 @@
+File	Caption (STORE_LISTING.md section 4; not burned into the image)
+01-stays-and-trips-across-bangladesh.png	Stays and trips across Bangladesh
+02-search-by-city-dates-and-price.png	Search by city, dates and price
+03-filter-to-what-you-need.png	Filter to what you need
+04-see-the-price-before-you-ask.png	See the price before you ask
+05-pick-dates-see-the-total-in-taka.png	Pick dates, see the total in ৳
+06-follow-every-request.png	Follow every request
+07-message-your-host.png	Message your host
+08-run-your-listings-from-your-phone.png	Run your listings from your phone
+09-confirm-or-decline-requests.png	Confirm or decline requests
+10-light-and-dark.png	Light and dark

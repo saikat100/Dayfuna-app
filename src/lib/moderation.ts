@@ -19,7 +19,7 @@ export const REPORT_REASONS: ReasonOption[] = [
 
 export const MAX_REPORT_DETAILS = 1000;
 
-export const TARGET_NOUN: Record<ReportTargetType, string> = {
+const TARGET_NOUN: Record<ReportTargetType, string> = {
   MESSAGE: 'message',
   REVIEW: 'review',
   USER: 'user',

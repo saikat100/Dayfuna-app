@@ -5,8 +5,8 @@ import { useTheme, type ColorToken } from '../../theme';
 import { Pressable, type PressableProps } from './Pressable';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   /** Visible label. Also the default accessibility label. */

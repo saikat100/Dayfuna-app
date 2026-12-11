@@ -3,9 +3,9 @@ import { useColorScheme } from 'react-native';
 import { dark, light, scales, paper, ink } from './palette';
 import { MIN_TOUCH, fonts, motion, radius, shadows, spacing, typeScale } from './tokens';
 
-export type ColorTokens = typeof light;
+type ColorTokens = typeof light;
 export type ColorToken = keyof ColorTokens;
-export type ColorScheme = 'light' | 'dark';
+type ColorScheme = 'light' | 'dark';
 
 export const palette = { scales, paper, ink };
 
@@ -37,10 +37,10 @@ function build(scheme: ColorScheme): Theme {
   };
 }
 
-export const lightTheme: Theme = build('light');
+const lightTheme: Theme = build('light');
 export const darkTheme: Theme = build('dark');
 
-export function getTheme(scheme: ColorScheme): Theme {
+function getTheme(scheme: ColorScheme): Theme {
   return scheme === 'dark' ? darkTheme : lightTheme;
 }
 
@@ -50,6 +50,6 @@ export function useTheme(): Theme {
   return useMemo(() => getTheme(scheme === 'dark' ? 'dark' : 'light'), [scheme]);
 }
 
-export { spacing, radius, shadows, typeScale, fonts, motion, MIN_TOUCH } from './tokens';
-export type { TextVariant, FontWeightName, FontFamilyName } from './tokens';
-export { fontFor, textStyleFor, GUTTER, MAX_CONTENT_WIDTH } from './tokens';
+export {    typeScale, fonts,   } from './tokens';
+export type { TextVariant, FontWeightName,  } from './tokens';
+export { textStyleFor, GUTTER, MAX_CONTENT_WIDTH } from './tokens';

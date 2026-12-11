@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text as RNText, type TextProps as RNTextProps, type TextStyle } from 'react-native';
-import { fontFor, textStyleFor, typeScale, useTheme, type ColorToken, type FontWeightName, type TextVariant } from '../../theme';
+import { textStyleFor, typeScale, useTheme, type ColorToken, type FontWeightName, type TextVariant } from '../../theme';
 
 export interface TextProps extends RNTextProps {
   /** display | title | heading | subheading | body | bodySmall | label | caption | overline. Default `body`. */
@@ -37,4 +37,4 @@ export function Text({ variant = 'body', color = 'text', weight, align, maxScale
   );
 }
 
-export { fontFor };
+;

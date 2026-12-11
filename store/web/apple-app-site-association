@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TODO_TEAM_ID.com.dayfuna.app"],
+        "components": [
+          { "/": "/services/*", "comment": "Listing detail" },
+          { "/": "/agencies/*", "comment": "Host profile" },
+          { "/": "/blog/*", "comment": "Story" },
+          { "/": "/dashboard/bookings/*", "comment": "Guest booking detail" },
+          { "/": "/dashboard/bookings", "comment": "Trips" },
+          { "/": "/agency/bookings/*", "comment": "Host booking detail" },
+          { "/": "/reset-password*", "comment": "Password reset link from email" }
+        ]
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ import type { Booking, BookingStatus, Paginated } from '../../types';
 export type TripSegment = 'upcoming' | 'past' | 'cancelled';
 
 /** The backend filters by one status at a time, so a segment is the union of several queries. */
-export const SEGMENT_STATUSES: Record<TripSegment, BookingStatus[]> = {
+const SEGMENT_STATUSES: Record<TripSegment, BookingStatus[]> = {
   upcoming: ['PENDING', 'CONFIRMED', 'IN_PROGRESS'],
   past: ['COMPLETED', 'REFUNDED'],
   cancelled: ['CANCELLED', 'REJECTED'],

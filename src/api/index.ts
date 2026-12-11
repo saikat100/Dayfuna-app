@@ -1,12 +1,9 @@
-export { default as apiClient, request, requestPage, onSessionExpired } from './client';
-export { ApiError, toApiError, errorMessage, type FieldError } from './errors';
 export * as authApi from './auth.api';
 export * as userApi from './user.api';
 export * as serviceApi from './service.api';
 export * as categoryApi from './category.api';
 export * as agencyApi from './agency.api';
 export * as bookingApi from './booking.api';
-export * as paymentApi from './payment.api';
 export * as reviewApi from './review.api';
 export * as notificationApi from './notification.api';
 export * as chatApi from './chat.api';

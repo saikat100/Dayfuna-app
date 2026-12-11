@@ -49,9 +49,6 @@ export function bookingStatusTone(status?: string | null): Tone {
   return BOOKING_STATUS_TONE[status as BookingStatus] ?? 'neutral';
 }
 
-/** Statuses that still hold the dates. */
-export const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ['PENDING', 'CONFIRMED', 'IN_PROGRESS'];
-
 /**
  * What a guest may do next. Mirrors the API: a guest can cancel only a request
  * that is still PENDING (422 otherwise). A CONFIRMED booking is changed by

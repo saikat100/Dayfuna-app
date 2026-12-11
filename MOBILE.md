@@ -1,5 +1,7 @@
 # Dayfuna Mobile — build plan and log
 
+Publishing: see `PUBLISHING.md` (scripts in `scripts/release/`, uploadable files in `store/`).
+
 Single source of truth for the full mobile build (iOS + Android). Every agent reads this first and appends to the **Build log** at the bottom when it finishes a unit of work.
 
 ## Goal
@@ -332,3 +334,11 @@ Dev only: `DesignGallery` route (Account placeholder -> "Design gallery (dev)") 
 **Web Terms wording needed:** a "Content and conduct" section: no objectionable content (spam, harassment, scams, sexual, violent or illegal content); users can report content and block users in the app; Dayfuna may remove content and suspend accounts; a contact for reports. Web pages still show "Draft: pending legal review" (app hides it).
 
 **Cleanup:** temporary driver and App.tsx edits removed, Metro 8086 and command server stopped, sim lock released, simulator shut down, screenshots deleted.
+
+### 2026-12-12 | Publishing kit (store scripts, assets, metadata, screenshots, web drafts, wizard)
+
+**Added** (no app code changed; nothing committed): `scripts/release/` (`preflight.sh`, `bump-version.sh`, `ios-archive.sh`, `android-bundle.sh`, `android-keystore.sh`, `validate-metadata.sh`, `capture-screenshots.sh` + `shot-session.js`/`shot-post.js`/`shot-driver.template.txt`, `publish-wizard.sh`, `lib.sh`), `ios/ExportOptions.plist` (team id placeholder), `store/{assets,metadata,screenshots,web}` + `store/README.md`, `scripts/brand/{trace-mark,generate-store-assets}.js`, `assets/brand/df-mark.svg`, `PUBLISHING.md`, Jest `src/config/__tests__/storeKit.test.ts`, `.gitignore` entries.
+**Fixed along the way:** the 1024 App Store icon (and the Xcode copy and Android legacy icons) had an alpha channel, which App Store Connect rejects; `generate-assets.js` now removes it. App icons were regenerated from the traced vector mark (crisper; flat silhouette only, original two-tone shading is not reproducible from 329px).
+**Verified:** `bash -n` on all scripts (shellcheck not installed); preflight run (owner/Android items FAIL as expected); unsigned iOS Release build for iphoneos succeeded and embedded `main.jsbundle` + `PrivacyInfo.xcprivacy` (derived data deleted); iOS and Android release JS bundles build; `bump-version.sh` tested on a temp copy (idempotent, round trip byte-identical); `android-keystore.sh` tested with a stub keytool (passwords 600 files, gradle block idempotent, refuses overwrite); screenshots captured from the dayfuna-test simulator (10 frames, 1320x2868) with a temporary driver that was removed (grep clean).
+**Not verified:** Android build (no JDK/SDK), real keytool, iOS signing/archive/upload (no Apple team), iPad and tablet screenshots, web drafts compiled in the web repo, association files served. Screenshots use local demo data.
+**Decision pending (owner):** iPad support stays on (`TARGETED_DEVICE_FAMILY 1,2`), which makes App Store Connect require iPad 13" screenshots; see `PUBLISHING.md`.

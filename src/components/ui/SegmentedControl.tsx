@@ -4,7 +4,7 @@ import { useTheme } from '../../theme';
 import { Pressable } from './Pressable';
 import { Text } from './Text';
 
-export interface SegmentOption<T extends string> {
+interface SegmentOption<T extends string> {
   value: T;
   label: string;
   /** Optional count shown after the label. */

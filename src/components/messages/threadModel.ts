@@ -1,7 +1,7 @@
 import { formatDay, toISODate } from '../../lib/dates';
 import type { ChatMessage } from '../../types';
 
-export type LocalState = 'sending' | 'failed';
+type LocalState = 'sending' | 'failed';
 
 /** A message in the thread, possibly not yet confirmed by the server. */
 export interface ThreadMessage extends ChatMessage {

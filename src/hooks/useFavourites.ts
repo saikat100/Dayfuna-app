@@ -32,7 +32,7 @@ function emit() {
   listeners.forEach(l => l());
 }
 
-export function toSummary(s: ServiceSummary | Service): ServiceSummary {
+function toSummary(s: ServiceSummary | Service): ServiceSummary {
   return {
     id: s.id,
     slug: s.slug,

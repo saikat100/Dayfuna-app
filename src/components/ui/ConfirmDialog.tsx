@@ -4,7 +4,7 @@ import { useTheme } from '../../theme';
 import { Button } from './Button';
 import { Text } from './Text';
 
-export interface ConfirmDialogProps {
+interface ConfirmDialogProps {
   visible: boolean;
   title: string;
   message?: string;
@@ -18,7 +18,7 @@ export interface ConfirmDialogProps {
 }
 
 /** Centred alert-style dialog. Name the action in `confirmLabel` ("Cancel booking"), never "OK". */
-export function ConfirmDialog({
+function ConfirmDialog({
   visible,
   title,
   message,

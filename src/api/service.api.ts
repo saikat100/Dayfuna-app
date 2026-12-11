@@ -74,8 +74,6 @@ export const createService = (data: ServiceInput) => request<Service>({ method: 
 export const updateService = (id: number, data: ServiceInput) =>
   request<Service>({ method: 'PATCH', url: `/services/${id}`, data });
 
-export const deleteService = (id: number) => request<unknown>({ method: 'DELETE', url: `/services/${id}` });
-
 export type MyServicesStatus = 'active' | 'inactive' | 'all';
 
 /** Host listings including paused ones (`GET /services/mine`). Each row carries `deactivatedByAdmin`. */

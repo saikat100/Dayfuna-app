@@ -3,7 +3,7 @@ import { Platform, View, type LayoutChangeEvent, type StyleProp, type ViewStyle 
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { palette, useTheme } from '../../theme';
 
-export type PlatePaint = 'marigold' | 'magenta' | 'parrot' | 'teal';
+type PlatePaint = 'marigold' | 'magenta' | 'parrot' | 'teal';
 
 const { scales } = palette;
 const PAINT: Record<PlatePaint, { paint: string; line: string }> = {

@@ -57,7 +57,6 @@ export const fonts = {
   displayExtrabold: 'BricolageGrotesque-ExtraBold',
 } as const;
 
-export type FontKey = keyof typeof fonts;
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
 export type FontFamilyName = 'body' | 'display';
 

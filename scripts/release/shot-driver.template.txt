@@ -1,0 +1,76 @@
+/**
+ * TEMPORARY dev-only screenshot driver. Generated into src/dev/ShotDriver.tsx
+ * by scripts/release/capture-screenshots.sh and DELETED by the same script
+ * when it finishes. Never commit it. It polls the local command server in
+ * scripts/release/shot-session.js (localhost:8088), runs one command at a
+ * time (sign in/out, switch mode, navigate) and reports back. Credentials come
+ * from the command, never from this file.
+ */
+import React from 'react';
+import { createNavigationContainerRef, StackActions } from '@react-navigation/native';
+import { useAppMode } from '../context/AppModeContext';
+import { useAuth } from '../context/AuthContext';
+
+export const shotNav = createNavigationContainerRef<any>();
+
+const BASE = 'http://localhost:8088';
+const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+
+interface Cmd {
+  id: number;
+  kind: 'login' | 'logout' | 'mode' | 'nav' | 'top';
+  email?: string;
+  password?: string;
+  value?: 'guest' | 'host';
+  name?: string;
+  tab?: string;
+  params?: object;
+}
+
+export function ShotDriver() {
+  const auth = useAuth();
+  const appMode = useAppMode();
+  const live = React.useRef({ auth, appMode });
+  live.current = { auth, appMode };
+
+  React.useEffect(() => {
+    let on = true;
+    let last = 0;
+    const run = async (c: Cmd) => {
+      const { auth: a, appMode: m } = live.current;
+      if (c.kind === 'login') await a.login(c.email ?? '', c.password ?? '');
+      else if (c.kind === 'logout') await a.logout();
+      else if (c.kind === 'mode') m.setMode(c.value ?? 'guest');
+      else if (c.kind === 'top') shotNav.dispatch(StackActions.popToTop());
+      else if (c.kind === 'nav') {
+        if (c.tab) shotNav.navigate('Tabs', { screen: c.tab });
+        else shotNav.navigate(c.name as never, c.params as never);
+      }
+    };
+    (async () => {
+      while (on) {
+        try {
+          const cmd: Cmd | null = await (await fetch(`${BASE}/cmd?after=${last}`)).json();
+          if (cmd && cmd.id) {
+            last = cmd.id;
+            let err = '';
+            try {
+              await run(cmd);
+            } catch (e) {
+              err = String(e);
+            }
+            await fetch(`${BASE}/done`, { method: 'POST', body: JSON.stringify({ id: cmd.id, err }) });
+          }
+        } catch {
+          // server not up yet
+        }
+        await sleep(400);
+      }
+    })();
+    return () => {
+      on = false;
+    };
+  }, []);
+
+  return null;
+}

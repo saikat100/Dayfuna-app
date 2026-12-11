@@ -125,3 +125,15 @@ temp/
 *.bak
 *.orig
 *.rej
+
+# ─── Publishing kit (local-only) ──────────────────────────────────────────────
+# Values captured by scripts/release/publish-wizard.sh (never passwords)
+/store/.wizard-state.env
+# Upload key material lives in ~/.dayfuna/signing, outside the repo; belt and braces:
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+/ios/build/
+# Temporary screenshot driver (scripts/release/capture-screenshots.sh deletes it)
+/src/dev/

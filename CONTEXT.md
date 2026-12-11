@@ -134,4 +134,6 @@ Check with `npx tsc --noEmit --noUnusedLocals --noUnusedParameters` and `npx -y 
 
 ## Store submission
 
+Publishing kit (scripts, store assets, metadata, web drafts, wizard): see `PUBLISHING.md` and `store/README.md`.
+
 See `STORE_LISTING.md` for store copy, screenshots, review notes, privacy answers, release checklist and known review risks (and `MOBILE.md` for the build log).

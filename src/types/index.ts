@@ -16,7 +16,7 @@ export type BookingStatus =
   | 'REFUNDED'
   | 'REJECTED';
 
-export type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+type BookingPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'MOBILE_BANKING' | 'CARD' | 'ONLINE';
 export type PaymentStatus = 'PENDING' | 'PAID' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
 export type PriceType =
@@ -29,8 +29,8 @@ export type PriceType =
   | 'PER_NIGHT';
 export type PropertyType = 'APARTMENT' | 'HOUSE' | 'HOTEL_ROOM' | 'TRAVEL_PACKAGE';
 export type CancellationPolicy = 'FLEXIBLE' | 'MODERATE' | 'STRICT';
-export type BlogStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-export type BannerPosition = 'HOME_HERO' | 'HOME_MID' | 'SERVICES_TOP';
+type BlogStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+type BannerPosition = 'HOME_HERO' | 'HOME_MID' | 'SERVICES_TOP';
 
 /** Decimal columns come back as strings. */
 export type Decimal = number | string;
@@ -46,7 +46,7 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export interface PageMeta {
+interface PageMeta {
   total: number;
   page: number;
   limit: number;
@@ -337,7 +337,7 @@ export interface Banner {
   sortOrder: number;
 }
 
-export type NotificationType = string;
+type NotificationType = string;
 
 export interface AppNotification {
   id: number;
@@ -379,16 +379,6 @@ export interface ServiceBlock {
 
 // ─── Dashboards ───────────────────────────────────────────────────────────────
 
-export interface UserDashboard {
-  totalBookings: number;
-  pending: number;
-  confirmed: number;
-  inProgress: number;
-  completed: number;
-  cancelled: number;
-  totalSpent: number;
-}
-
 export interface AgencyDashboard {
   totalServices: number;
   totalBookings: number;
@@ -401,14 +391,14 @@ export interface AgencyDashboard {
   currentMonth?: CurrentMonthStats;
 }
 
-export interface MonthlyRevenue {
+interface MonthlyRevenue {
   /** `YYYY-MM` */
   month: string;
   revenue: number;
   bookings: number;
 }
 
-export interface CurrentMonthStats extends MonthlyRevenue {
+interface CurrentMonthStats extends MonthlyRevenue {
   occupiedNights: number;
   occupancyPercent: number;
 }

@@ -1,0 +1,31 @@
+Dayfuna is a marketplace for stays and travel in Bangladesh. Browse apartments, houses, hotels and travel packages from hosts and agencies, see the price in taka, and request your dates in a few steps.
+
+FOR TRAVELLERS
+- Browse without an account: featured stays, popular destinations, photos, amenities, house rules and reviews.
+- Search and filter by category, type of place, city and area, dates, number of guests, bedrooms, price range and amenities.
+- Check the availability calendar for a listing before you ask. Nights that are already taken are shown clearly.
+- See the full price before you send a request: nights, cleaning fee and total, shown in Bangladeshi taka (৳).
+- Request to book. A host or agency reviews each request and confirms or declines it; the status of every booking is shown in words on your Trips tab.
+- Message your host from the booking, and attach documents the host asks for (PDF, Word, PNG or JPEG, up to 10 MB each).
+- Read reviews written by guests who booked, and review your own stay afterwards.
+- Save favourite places on your device.
+- Read travel stories and read about each host or agency.
+
+FOR HOSTS AND AGENCIES
+Create a host account to switch the app into hosting mode:
+- A Today view with requests to answer, arrivals, departures, this month's bookings and occupancy.
+- Your listings: view, edit and create stays and travel packages.
+- Booking requests: confirm or decline, mark guests as checked in, and mark stays complete.
+- Block dates on the availability calendar.
+- Read guest reviews and reply to them.
+- Message your guests.
+
+GOOD TO KNOW
+- Dayfuna does not take payment inside the app. Payment for a stay or trip is arranged with the host or agency; a booking page records the payment method and status when one has been recorded.
+- Cancellation terms are set by each host or agency. Check them on the listing before you book.
+- Works in light and dark mode and respects your text-size setting.
+- You can delete your account from Account > Delete account, inside the app.
+
+Terms: https://dayfuna.com/terms
+Privacy: https://dayfuna.com/privacy
+Support: https://dayfuna.com/contact

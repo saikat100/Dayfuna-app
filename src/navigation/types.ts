@@ -46,7 +46,7 @@ export type HostTabParamList = {
   HostAccount: undefined;
 };
 
-export type TabParamList = GuestTabParamList & HostTabParamList;
+type TabParamList = GuestTabParamList & HostTabParamList;
 
 // ─── Root stack ───────────────────────────────────────────────────────────────
 // One flat stack above the tabs. Every planned screen has a route here, so

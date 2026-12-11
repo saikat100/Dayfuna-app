@@ -143,7 +143,7 @@ export interface FilterChipSpec {
   label: string;
 }
 
-export function priceLabel(min?: number, max?: number): string {
+function priceLabel(min?: number, max?: number): string {
   if (min && max) return `${formatCurrency(min)} - ${formatCurrency(max)}`;
   if (min) return `From ${formatCurrency(min)}`;
   if (max) return `Up to ${formatCurrency(max)}`;
@@ -405,9 +405,4 @@ export function bookingErrorMessage(error: unknown): string {
     return error.message || 'We could not send your request. Please try again.';
   }
   return 'We could not send your request. Please try again.';
-}
-
-export function reviewCountLabel(rating: number, count: number): string {
-  if (!count) return 'No reviews yet';
-  return `${rating.toFixed(1)} · ${plural(count, 'review')}`;
 }

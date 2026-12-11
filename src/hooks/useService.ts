@@ -25,7 +25,7 @@ export function useService(slug: string) {
   return api;
 }
 
-export interface AvailabilityInfo {
+interface AvailabilityInfo {
   unavailable: UnavailableRange[];
   minNights: number;
   maxNights: number | null;

@@ -13,10 +13,3 @@ export const markNotificationRead = (id: number) =>
   request<unknown>({ method: 'PATCH', url: `/notifications/${id}/read` });
 
 export const markAllNotificationsRead = () => request<unknown>({ method: 'PATCH', url: '/notifications/read-all' });
-
-/** Registers a push token for this device (for when push is enabled). */
-export const registerDevice = (token: string, platform: 'IOS' | 'ANDROID') =>
-  request<unknown>({ method: 'POST', url: '/notifications/devices', data: { token, platform } });
-
-export const removeDevice = (token: string) =>
-  request<unknown>({ method: 'DELETE', url: `/notifications/devices/${encodeURIComponent(token)}` });

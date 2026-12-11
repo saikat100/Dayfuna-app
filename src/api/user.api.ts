@@ -1,14 +1,9 @@
 import { request } from './client';
-import type { BlockedUser, User, UserDashboard } from '../types';
-
-export const getProfile = () => request<User>({ method: 'GET', url: '/users/profile' });
+import type { BlockedUser, User } from '../types';
 
 /** `avatar` must be an https URL (upload with `uploadImage` first). */
 export const updateProfile = (body: { name?: string; phone?: string; avatar?: string }) =>
   request<User>({ method: 'PUT', url: '/users/profile', data: body });
-
-/** Guest booking statistics. */
-export const getUserDashboard = () => request<UserDashboard>({ method: 'GET', url: '/users/dashboard' });
 
 /**
  * Permanently deletes (soft delete + anonymise) the signed-in account.

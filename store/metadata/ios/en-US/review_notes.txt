@@ -1,0 +1,20 @@
+Dayfuna is a marketplace for stays and travel in Bangladesh. Guests request to book apartments, houses, hotels and travel packages from hosts and agencies. Payment for stays is arranged with the host outside the app (real-world services), so there is no in-app purchase and no payment SDK. The app has no third-party login (email and password only), so Sign in with Apple does not apply.
+
+Reviewer accounts (production):
+Guest: TODO(owner): production reviewer guest email / password (never the local demo password)
+Host:  TODO(owner): production reviewer host email / password
+
+How to reach each feature
+- Browse and search: open the app, no sign-in needed. Home > search, or Explore categories. Tap a listing for photos, price, availability and reviews.
+- Book a stay (guest): open a listing > "Check dates" > choose dates and guests > "Request to book". The request is created as Pending; the host confirms or declines it.
+- Trips and booking status (guest): Trips tab > a booking.
+- Documents (guest): Trips > a booking > Documents > add (Files, photo library or camera). Camera and photo access are requested only when you tap those options.
+- Messages: Messages tab > a booking thread (a thread exists once a booking exists; open it from the booking detail).
+- Review a stay: Trips > a completed booking > Write a review.
+- Hosting (host account): Account tab > "Switch to hosting". Host tabs: Today, Listings, Bookings, Messages, Account. Confirm or decline a request in Bookings > a request.
+- Account deletion: Account tab > Delete account (bottom of the screen) > enter password > confirm. This anonymises the account immediately. Deletion is refused while the account has active (pending, confirmed or in-progress) bookings; the screen explains this.
+- Privacy policy and Terms: Account > Settings > legal links, and on the Register screen.
+- Help and support: Account > Help and support.
+
+An ADMIN role exists but is web-only; an admin who signs in on mobile sees a notice to use the website.
+No ads, no tracking, no analytics SDKs. Network traffic is HTTPS only. Contact for questions: TODO(owner): name, phone, email.

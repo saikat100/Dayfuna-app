@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Used by scripts/release/ios-archive.sh (xcodebuild -exportArchive).
+  TODO(owner): the team id below is a placeholder. The script substitutes the
+  value of DAYFUNA_IOS_TEAM_ID into a temporary copy; set that variable (your
+  10-character Apple Developer Team ID) instead of committing it here.
+  To upload straight to App Store Connect instead of writing an .ipa, run the
+  script with DAYFUNA_IOS_UPLOAD=1 (it then uses destination "upload").
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>export</string>
+	<key>teamID</key>
+	<string>TODO_TEAM_ID</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>stripSwiftSymbols</key>
+	<true/>
+</dict>
+</plist>

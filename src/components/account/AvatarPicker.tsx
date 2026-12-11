@@ -8,7 +8,7 @@ import { ActionMenu } from '../moderation/ActionMenu';
 import { pickFromCamera, pickFromLibrary, type PickResult } from '../trips/pickFile';
 import { Avatar, Button, Text, useConfirm, useToast } from '../ui';
 
-export const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export interface AvatarPickerProps {
   name?: string | null;

@@ -1,14 +1,14 @@
 // Host-mode domain logic. Pure and dependency-free so it is unit tested.
 
 import type { AgencyDashboard, Booking, BookingStatus, ISODate, Service, ServiceBlock, UnavailableRange } from '../types';
-import { addDays, daysInMonth, nightsBetween, parseISODate, toISODate } from './dates';
+import { daysInMonth, nightsBetween, parseISODate, toISODate } from './dates';
 import { num } from './format';
 
 const day = (v?: string | null): ISODate => (v ? String(v).slice(0, 10) : '');
 
 // ─── Booking actions ─────────────────────────────────────────────────────────
 
-export type HostActionKey = 'confirm' | 'decline' | 'start' | 'complete' | 'cancel';
+type HostActionKey = 'confirm' | 'decline' | 'start' | 'complete' | 'cancel';
 
 export interface HostAction {
   key: HostActionKey;
@@ -30,7 +30,7 @@ export interface HostActionContext {
 }
 
 /** True when the API would refuse COMPLETED because the stay has not started yet (422). */
-export function completeBlockedUntilCheckIn(ctx?: HostActionContext): boolean {
+function completeBlockedUntilCheckIn(ctx?: HostActionContext): boolean {
   const ci = day(ctx?.checkIn);
   return !!ci && !!ctx?.today && ci > ctx.today;
 }
@@ -303,7 +303,7 @@ export function inclusiveDays(start: ISODate, end: ISODate): number {
   return nightsBetween(start, end) + 1;
 }
 
-export { addDays };
+;
 
 // ─── Listings ────────────────────────────────────────────────────────────────
 

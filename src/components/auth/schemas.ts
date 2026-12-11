@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // Rules mirror DayfunaBackend/src/validators/auth.validator.ts. Keep them in sync.
 
-export const PASSWORD_RULES = [
+const PASSWORD_RULES = [
   { key: 'length', label: 'At least 8 characters', test: (v: string) => v.length >= 8 },
   { key: 'upper', label: 'One uppercase letter', test: (v: string) => /[A-Z]/.test(v) },
   { key: 'number', label: 'One number', test: (v: string) => /[0-9]/.test(v) },

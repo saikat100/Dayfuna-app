@@ -4,7 +4,7 @@ import { tokenStorage } from '../lib/storage';
 import { ApiError, toApiError } from './errors';
 import type { ApiResponse, Paginated } from '../types';
 
-export { ApiError, toApiError, errorMessage } from './errors';
+export { toApiError, errorMessage } from './errors';
 
 // ─── Session-expired event ────────────────────────────────────────────────────
 // RN has no router to redirect from here. AuthContext subscribes and resets.

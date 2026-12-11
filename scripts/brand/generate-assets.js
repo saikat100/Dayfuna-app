@@ -12,6 +12,8 @@
  *   - Android adaptive icon (foreground + monochrome layers per density, anydpi-v26 XML) and legacy PNGs
  *   - src/assets/logo-light.png, logo-mark-light.png (white versions for dark mode)
  *   - assets/store/ios-icon-1024.png, play-icon-512.png
+ * Silhouettes of the mark come from the traced vector assets/brand/df-mark.svg
+ * (scripts/brand/trace-mark.js); store graphics: scripts/brand/generate-store-assets.js.
  * Icon composition: brand teal gradient, white silhouette of the mark, and a
  * marigold / magenta / parrot pennant strip (the rickshaw-art bunting).
  */
@@ -22,6 +24,7 @@ const sharp = require('sharp');
 const ROOT = path.resolve(__dirname, '../..');
 const MARK = path.join(ROOT, 'src/assets/logo-mark.png');
 const LOGO = path.join(ROOT, 'src/assets/logo.png');
+const VECTOR_MARK = path.join(ROOT, 'assets/brand/df-mark.svg');
 const TEAL_500 = '#1b8a7f';
 const TEAL_600 = '#0f6f68';
 const TEAL_800 = '#084643';
@@ -37,6 +40,12 @@ const write = (rel, buf) => {
 
 /** Same shape as `src`, filled with one colour (alpha preserved). */
 async function silhouette(src, color) {
+  // The mark has a traced vector (scripts/brand/trace-mark.js): render that at
+  // 4x so every downscale stays crisp. The wordmark (logo.png) stays raster.
+  if (src === MARK && fs.existsSync(VECTOR_MARK)) {
+    const svg = fs.readFileSync(VECTOR_MARK, 'utf8').replace('fill="#000"', `fill="${color}"`);
+    return sharp(Buffer.from(svg), { density: 72 * 4 }).png().toBuffer();
+  }
   const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
   for (let i = 0; i < data.length; i += 4) {
@@ -80,6 +89,7 @@ async function iconSquare(size) {
       { input: bunting(stripW, stripH), left: Math.round((size - stripW) / 2), top: top + mm.height + gap },
     ])
     .flatten({ background: TEAL_600 })
+    .removeAlpha()
     .png()
     .toBuffer();
 }

@@ -13,7 +13,7 @@ import { Badge, Pressable, PriceText, RatingStars, Text } from '../ui';
 import { FavouriteButton } from './FavouriteButton';
 import { ServiceImage } from './ServiceImage';
 
-export type ServiceCardVariant = 'list' | 'grid' | 'compact';
+type ServiceCardVariant = 'list' | 'grid' | 'compact';
 
 export interface ServiceCardProps {
   service: Service | ServiceSummary;
