@@ -137,3 +137,4 @@ temp/
 /ios/build/
 # Temporary screenshot driver (scripts/release/capture-screenshots.sh deletes it)
 /src/dev/
+/publish/assets/screenshots/ipad-raw/

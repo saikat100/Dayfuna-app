@@ -76,7 +76,21 @@ METRO_PID="$(lsof -ti tcp:$PORT 2>/dev/null | head -1 || true)"
 for _ in $(seq 1 60); do curl -fs "http://localhost:$PORT/status" 2>/dev/null | grep -q running && break; sleep 2; done
 curl -fs "http://localhost:$PORT/status" | grep -q running || die "Metro did not start (see $RAW/metro.log)"
 LOCKED=1
-UDID="$(scripts/dev/sim.sh acquire $PORT | tail -1)"
+if [[ "${IPAD:-0}" == 1 ]]; then
+  # iPad 13-inch set (2064x2752). Uses an iPad Pro 13-inch simulator that already exists; it never creates one.
+  UDID="$(xcrun simctl list devices | grep -F 'iPad Pro 13-inch (M5) (' | head -1 | grep -oE '[0-9A-F-]{36}' || true)"
+  [[ -n "$UDID" ]] || die "no 'iPad Pro 13-inch (M5)' simulator exists; create one in Xcode first (this script will not)"
+  APP="$REPO_ROOT/ios/build/dd/Build/Products/Debug-iphonesimulator/Dayfuna.app"
+  BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+  xcrun simctl boot "$UDID" 2>/dev/null || true
+  xcrun simctl bootstatus "$UDID" -b >/dev/null
+  xcrun simctl install "$UDID" "$APP"
+  xcrun simctl spawn "$UDID" defaults write "$BID" RCT_jsLocation "localhost:$PORT"
+  xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+  xcrun simctl launch "$UDID" "$BID" >/dev/null
+else
+  UDID="$(scripts/dev/sim.sh acquire $PORT | tail -1)"
+fi
 info "Simulator: $UDID"
 xcrun simctl ui "$UDID" appearance light
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
@@ -85,5 +99,10 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 UDID="$UDID" OUT_DIR="$RAW/ios" node scripts/release/shot-session.js
 
 # 4. finish: size check, optimise, build the Play set
+if [[ "${IPAD:-0}" == 1 ]]; then
+  mkdir -p publish/assets/screenshots/ipad-raw && cp "$RAW"/ios/*.png publish/assets/screenshots/ipad-raw/
+  sips -g pixelWidth -g pixelHeight publish/assets/screenshots/ipad-raw/01-home.png | tail -2
+  ok "iPad raw captures in publish/assets/screenshots/ipad-raw"; exit 0
+fi
 node scripts/release/shot-post.js "$RAW/ios"
 ok "Raw captures in publish/assets/screenshots/raw; Play set in store/screenshots/android-phone. Next: node scripts/brand/generate-screenshots.js"

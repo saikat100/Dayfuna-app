@@ -12,6 +12,8 @@ LOCK=/tmp/dayfuna-sim.lock
 SIMNAME="dayfuna-test"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/ios/build/dd/Build/Products/Debug-iphonesimulator/Dayfuna.app"
+# Bundle id comes from the built app, so it never drifts from the Xcode project.
+BUNDLE_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist" 2>/dev/null || echo com.dayfuna.dayfuna)"
 
 find_udid() { xcrun simctl list devices | grep -F "$SIMNAME (" | head -1 | grep -oE '[0-9A-F-]{36}' || true; }
 
@@ -35,7 +37,7 @@ fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl install "$UDID" "$APP"
-xcrun simctl spawn "$UDID" defaults write com.dayfuna.dayfuna RCT_jsLocation "localhost:$PORT"
-xcrun simctl terminate "$UDID" com.dayfuna.dayfuna 2>/dev/null || true
-xcrun simctl launch "$UDID" com.dayfuna.dayfuna >/dev/null
+xcrun simctl spawn "$UDID" defaults write "$BUNDLE_ID" RCT_jsLocation "localhost:$PORT"
+xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
+xcrun simctl launch "$UDID" "$BUNDLE_ID" >/dev/null
 echo "$UDID"

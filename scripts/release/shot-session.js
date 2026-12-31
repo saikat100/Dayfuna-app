@@ -151,6 +151,11 @@ const iso = d => d.toISOString().slice(0, 10);
   sim('ui', UDID, 'appearance', 'dark');
   await shot('10-home-dark.png', 6000);
   sim('ui', UDID, 'appearance', 'light');
+  if (process.env.IPAD === '1') {
+    // On iPad the very first Home capture can be taken before the layout has settled: take it again last.
+    await send({ kind: 'nav', tab: 'Explore' });
+    await shot('01-home.png', 7000);
+  }
   console.log('session done');
   process.exit(0);
 })().catch(e => {
