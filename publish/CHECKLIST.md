@@ -10,7 +10,7 @@ Status words: **DONE** (by Claude, verified), **OWNER-TODO** (only you or the cl
 | Publisher name "Abu Nabi" | DONE (confirmed by the owner) | `01` |
 | Developer has access to the client's account (Users and Access role, or the client's Apple ID in Xcode) | DONE on this Mac (Xcode signed in); OWNER-TODO if another developer needs access | `01` |
 | Free Apps agreement active (Account Holder only) | OWNER-TODO (client) | `01` |
-| Bundle id `com.dayfuna.app` registered (automatic signing can create it) | OWNER-TODO / see the signing result in the final report | `02` |
+| Bundle id `com.dayfuna.dayfuna` registered (automatic signing can create it) | OWNER-TODO / see the signing result in the final report | `02` |
 | App record created (SKU, language, bundle id) | OWNER-TODO | `02` |
 | Category Travel, secondary Lifestyle, price Free, countries | OWNER-TODO | `03` |
 | App Privacy label published (8 types, App Functionality, no tracking) | OWNER-TODO (answers ready) | `04` |
@@ -21,7 +21,7 @@ Status words: **DONE** (by Claude, verified), **OWNER-TODO** (only you or the cl
 
 | Item | Status |
 |---|---|
-| iPhone-only (`TARGETED_DEVICE_FAMILY = 1`, no iPad orientations) | DONE |
+| iPhone + iPad (`TARGETED_DEVICE_FAMILY = "1,2"`), build 2.0.0 (101) as distributed; iPad 13-inch screenshots required | DONE (set in Xcode) |
 | Signing team `27B3RZQ3N3`, automatic signing in the Xcode project | DONE |
 | Version 1.0.0 / build 1 consistent in Xcode, Gradle, package.json, env.ts | DONE (preflight) |
 | Release API URL is `https://dayfuna.com/api/v1`; no localhost/10.0.2.2 outside `__DEV__` | DONE |

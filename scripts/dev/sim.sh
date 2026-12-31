@@ -35,7 +35,7 @@ fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl install "$UDID" "$APP"
-xcrun simctl spawn "$UDID" defaults write com.dayfuna.app RCT_jsLocation "localhost:$PORT"
-xcrun simctl terminate "$UDID" com.dayfuna.app 2>/dev/null || true
-xcrun simctl launch "$UDID" com.dayfuna.app >/dev/null
+xcrun simctl spawn "$UDID" defaults write com.dayfuna.dayfuna RCT_jsLocation "localhost:$PORT"
+xcrun simctl terminate "$UDID" com.dayfuna.dayfuna 2>/dev/null || true
+xcrun simctl launch "$UDID" com.dayfuna.dayfuna >/dev/null
 echo "$UDID"

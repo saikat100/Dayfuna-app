@@ -31,7 +31,7 @@ Other files: `CHECKLIST.md` (every item with a status), `PRODUCTION-BLOCKERS.md`
 
 ## Decisions made
 
-- **iPhone only for v1.** `TARGETED_DEVICE_FAMILY` was `1,2`, which would have forced iPad 13-inch screenshots and iPad review, and the iPad layouts were never tested on a real iPad. It is now `1`; iPad orientations were removed from `Info.plist`. The tablet-responsive layout code stays (Android tablets use it). Add iPad later in an update (needs 2064x2752 iPad screenshots).
+- **iPhone + iPad.** The distributed build (bundle id `com.dayfuna.dayfuna`, 2.0.0, build 101) has `TARGETED_DEVICE_FAMILY = "1,2"`, so App Store Connect needs iPad 13-inch screenshots and the iPad layout must be checked.
 - `NSAllowsLocalNetworking` stays in `Info.plist`: it only allows plain HTTP to local network hosts (the dev Metro and API on the simulator), it does not allow public HTTP, `NSAllowsArbitraryLoads` is `false`, and the Release app uses only `https://dayfuna.com`. It is the React Native default and does not trigger an App Store question.
 - Publisher is the client's Individual account "Abu Nabi" (confirmed by the owner). It appears as the seller; an Individual account cannot show a company name.
 

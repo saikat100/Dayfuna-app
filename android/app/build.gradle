@@ -83,8 +83,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Bump versionCode for every Play upload; versionName is the user-facing version.
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 101
+        versionName "2.0.0"
     }
     signingConfigs {
         debug {

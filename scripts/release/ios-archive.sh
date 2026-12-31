@@ -13,7 +13,7 @@
 # via Settings > Accounts).
 #
 # Signing is automatic: Xcode must be signed in to the Apple Developer account
-# that owns the team, and the App ID com.dayfuna.app must exist (Xcode creates
+# that owns the team, and the App ID com.dayfuna.dayfuna must exist (Xcode creates
 # it with -allowProvisioningUpdates). Nothing secret is read or written here.
 set -euo pipefail
 # shellcheck source=lib.sh

@@ -40,5 +40,5 @@ export const REQUEST_TIMEOUT_MS = 20000;
 export const UPLOAD_TIMEOUT_MS = 60000;
 
 /** Shown in Settings and About. Keep in step with the native version (Info.plist CFBundleShortVersionString / build.gradle versionName). */
-export const APP_VERSION = '1.0.0';
-export const APP_BUILD = '1';
+export const APP_VERSION = '2.0.0';
+export const APP_BUILD = '101';

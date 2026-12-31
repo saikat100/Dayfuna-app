@@ -4,7 +4,7 @@ Needs Step 1 (Team ID) and Step 2 (app record). Time: 30 to 60 minutes the first
 
 ## Signing check already done (2026-12-31)
 
-A Release build for a device (`-sdk iphoneos`, `-allowProvisioningUpdates`, team `27B3RZQ3N3`) **succeeded** on this Mac. Xcode signed it with the identity "Apple Development: Abu Nabi" and the wildcard profile "iOS Team Provisioning Profile: *" (a development profile that works for any bundle id). That proves Xcode can reach the account. It does **not** prove App Store signing: the first archive/export with `ios-archive.sh` (`-allowProvisioningUpdates`) must create the **Apple Distribution** certificate, the explicit App ID `com.dayfuna.app` and an App Store profile; if the account has a limit or a permission problem, that is where it will show.
+A Release build for a device (`-sdk iphoneos`, `-allowProvisioningUpdates`, team `27B3RZQ3N3`) **succeeded** on this Mac. Xcode signed it with the identity "Apple Development: Abu Nabi" and the wildcard profile "iOS Team Provisioning Profile: *" (a development profile that works for any bundle id). That proves Xcode can reach the account. It does **not** prove App Store signing: the first archive/export with `ios-archive.sh` (`-allowProvisioningUpdates`) must create the **Apple Distribution** certificate, the explicit App ID `com.dayfuna.dayfuna` and an App Store profile; if the account has a limit or a permission problem, that is where it will show.
 
 ## Before you build
 
@@ -25,7 +25,7 @@ Upload the `.ipa` with **Transporter** (free, Mac App Store): sign in, drag `Day
 ## Option B: Xcode by hand
 
 1. Open `ios/Dayfuna.xcworkspace` (never the `.xcodeproj`).
-2. Select the target **Dayfuna** > **Signing & Capabilities**: tick **Automatically manage signing**, choose your **Team**. Bundle Identifier must be `com.dayfuna.app`. Add no capabilities (no push, no Associated Domains yet).
+2. Select the target **Dayfuna** > **Signing & Capabilities**: tick **Automatically manage signing**, choose your **Team**. Bundle Identifier must be `com.dayfuna.dayfuna`. Add no capabilities (no push, no Associated Domains yet).
 3. Top bar: scheme **Dayfuna**, destination **Any iOS Device (arm64)**.
 4. **Product > Archive**. When the Organizer opens: **Distribute App > App Store Connect > Upload**, accept the defaults ("Automatically manage signing", upload symbols).
 5. Fix any "Missing compliance" or privacy manifest warning it reports.

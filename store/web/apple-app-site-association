@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["27B3RZQ3N3.com.dayfuna.app"],
+        "appIDs": ["27B3RZQ3N3.com.dayfuna.dayfuna"],
         "components": [
           { "/": "/services/*", "comment": "Listing detail" },
           { "/": "/agencies/*", "comment": "Host profile" },

@@ -41,18 +41,20 @@ describe('store metadata', () => {
 describe('web drafts', () => {
   it('association files are valid JSON for the right app', () => {
     const aasa = JSON.parse(read('store/web/apple-app-site-association'));
-    expect(aasa.applinks.details[0].appIDs[0]).toMatch(/\.com\.dayfuna\.app$/);
+    expect(aasa.applinks.details[0].appIDs[0]).toMatch(/\.com\.dayfuna\.dayfuna$/);
     const links = JSON.parse(read('store/web/assetlinks.json'));
     expect(links[0].target.package_name).toBe('com.dayfuna.app');
   });
 });
 
-describe('iOS is iPhone-only for v1', () => {
-  it('targets the iPhone family only and declares no iPad orientations', () => {
+describe('iOS build matches what was distributed', () => {
+  it('uses the App Store bundle id and the iPhone + iPad device family', () => {
     const pbx = read('ios/Dayfuna.xcodeproj/project.pbxproj');
+    const ids = pbx.match(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g) ?? [];
+    expect(ids.length).toBeGreaterThan(0);
+    ids.forEach(i => expect(i).toBe('PRODUCT_BUNDLE_IDENTIFIER = com.dayfuna.dayfuna;'));
     const families = pbx.match(/TARGETED_DEVICE_FAMILY = [^;]+;/g) ?? [];
     expect(families.length).toBeGreaterThan(0);
-    families.forEach(f => expect(f).toBe('TARGETED_DEVICE_FAMILY = 1;'));
-    expect(read('ios/Dayfuna/Info.plist')).not.toMatch(/UISupportedInterfaceOrientations~ipad/);
+    families.forEach(f => expect(f).toBe('TARGETED_DEVICE_FAMILY = "1,2";'));
   });
 });

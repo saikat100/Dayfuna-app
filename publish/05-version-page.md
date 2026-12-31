@@ -28,7 +28,7 @@ Also on the same page (lower, wording varies): **Routing App Coverage File**: le
 
 - Requirement (Apple, read 2026-12-31, https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/): 1 to 10 screenshots per device size; `.png`, `.jpg` or `.jpeg`; **no alpha or transparency**. iPhone sizes accepted include **1320x2868, 1290x2796, 1260x2736** (6.9-inch class), 1284x2778 and 1242x2688 (6.5-inch class), 1206x2622 and 1179x2556 (6.3/6.1-inch class). If your UI is the same on all sizes you only need the largest: App Store Connect scales them down.
 - This kit provides the **6.9" set, 1320x2868** (`iphone-6.9/`). If the console still asks for another size, upload the same frames from `iphone-6.3/` (1206x2622). The two sets come from one script, so the content is identical.
-- **iPad screenshots are not needed** (iPhone-only app).
+- **iPad 13-inch screenshots are required** (the distributed build supports iPad). None are in this kit yet: capture them from an iPad simulator.
 - The frames are marketing-style: brand background, a headline, and a real screen of the app inside a device-style frame. They contain no ratings, awards or user counts.
 - **Before you submit, re-capture on production data** (checklist). The current frames use local demo data with clearly fictional accounts ("Demo Host 01") and third-party photos listed in `assets/CREDITS.md`.
 
