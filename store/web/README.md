@@ -1,19 +1,18 @@
-# Web drafts for the stores (copy into DayfunaFrontend / the server)
+# Web files for the stores
 
 Nothing here is deployed. These are ready-to-copy files; this repo never touches `DayfunaFrontend`.
 
 | File | Goes to | Why |
 |---|---|---|
-| `apple-app-site-association` | served at `https://dayfuna.com/.well-known/apple-app-site-association` (and `https://www.dayfuna.com/...`) | iOS universal links. Replace `TODO_TEAM_ID` with the 10-character Apple Team ID. |
+| `apple-app-site-association` | served at `https://dayfuna.com/.well-known/apple-app-site-association` (and `https://www.dayfuna.com/...`) | iOS universal links. Team ID `27B3RZQ3N3` is already in. |
 | `assetlinks.json` | served at `https://dayfuna.com/.well-known/assetlinks.json` (and `www`) | Android App Links (`autoVerify` is already in the manifest). Replace both TODO fingerprints. |
-| `DeleteAccount.tsx.draft` | `DayfunaFrontend/src/pages/info/DeleteAccount.tsx` | Google Play's Data safety form needs a public deletion URL. Fill every `TODO(owner)` first. |
-| `legal-additions.md` | paragraphs for `Terms.tsx` and `Privacy.tsx` | UGC rules (Apple 1.2), in-app deletion, retention, processors. |
+| (delete-account page, Terms/Privacy additions) | `../DayfunaFrontend` working tree | Now implemented there (uncommitted); see `publish/WEB-CHANGES.md`. The old drafts were removed from this folder. |
 
 ## Where files go in the web repo
 
 - Put the two association files in `DayfunaFrontend/public/.well-known/` (Vite copies `public/` to the site root) **or** serve them straight from Nginx. They are not React routes.
-- Register the page: in `src/routes/index.tsx` add `const DeleteAccount = lazy(() => import('@/pages/info/DeleteAccount'))` next to the other info pages and a public route `delete-account` inside the same layout as `/privacy`. Link it from the Privacy page and the footer. The URL to give Play is `https://dayfuna.com/delete-account`.
-- The draft was written against `InfoPage`, `PaintedFrame` and the `.info-prose` styles; it has not been compiled inside the web repo (run `npm run build` there).
+- The delete-account page is already registered in the web repo (route `/delete-account`, footer link). The URL to give Play is `https://dayfuna.com/delete-account`.
+- It compiles: `tsc` and `npm run build` pass in the web repo.
 
 ## Nginx notes (the part that usually goes wrong)
 

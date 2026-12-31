@@ -3,6 +3,7 @@ Dayfuna is a marketplace for stays and travel in Bangladesh. Guests request to b
 Reviewer accounts (production):
 Guest: TODO(owner): production reviewer guest email / password (never the local demo password)
 Host:  TODO(owner): production reviewer host email / password
+Disposable guest for the account deletion test (deleting it ends its sign-in): TODO(owner): third reviewer guest email / password
 
 How to reach each feature
 - Browse and search: open the app, no sign-in needed. Home > search, or Explore categories. Tap a listing for photos, price, availability and reviews.

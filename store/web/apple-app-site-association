@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TODO_TEAM_ID.com.dayfuna.app"],
+        "appIDs": ["27B3RZQ3N3.com.dayfuna.app"],
         "components": [
           { "/": "/services/*", "comment": "Listing detail" },
           { "/": "/agencies/*", "comment": "Host profile" },

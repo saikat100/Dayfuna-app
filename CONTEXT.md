@@ -48,6 +48,10 @@ React Native 0.87, React 19.2, TypeScript 6, React Navigation 7 (native-stack + 
 
 `src/config/env.ts`: dev (`__DEV__`) uses a local backend (iOS simulator `http://localhost:8000/api/v1`, Android emulator `http://10.0.2.2:8000/api/v1`, set `DEV_API_HOST` for a physical device); release uses `https://dayfuna.com/api/v1`.
 
+## Store publishing
+
+iOS App Store kit: `publish/` (start at `publish/README.md`). The iOS app is **iPhone-only** (`TARGETED_DEVICE_FAMILY = 1`); signing team `27B3RZQ3N3` (client's Individual account "Abu Nabi"). Android files: `store/`, copy in `STORE_LISTING.md`. Scripts: `scripts/release/`.
+
 ## Layout
 
 ```
@@ -90,7 +94,7 @@ Implemented UI: browse services/agencies/blogs, detail pages, search/filter, aut
 
 ## Gotchas
 
-- iOS `Info.plist` has an empty `NSLocationWhenInUseUsageDescription`; no location feature exists.
+- iOS `Info.plist` has no location string (no location feature exists); camera and photo strings are specific.
 - Dev builds hit production data; be careful with register/login test accounts.
 - `.gitignore` should keep `ios/Pods`, `ios/build`, `android/build` and `vendor/bundle` out of git — verify before committing.
 - Git identity for commits/pushes is `saikat100` — no Claude attribution.

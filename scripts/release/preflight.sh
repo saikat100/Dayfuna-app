@@ -76,7 +76,7 @@ if [[ -z "$p" ]]; then add PASS "Permission strings" "camera + photo library str
 
 # 7. icons ---------------------------------------------------------------------
 i=""
-for f in assets/store/ios-icon-1024.png ios/Dayfuna/Images.xcassets/AppIcon.appiconset/icon-1024.png store/assets/ios-icon-1024.png; do
+for f in assets/store/ios-icon-1024.png ios/Dayfuna/Images.xcassets/AppIcon.appiconset/icon-1024.png publish/assets/app-icon-1024.png; do
   if [[ ! -f "$f" ]]; then i+="$f missing; "; continue; fi
   [[ "$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')" == 1024 ]] || i+="$f not 1024px; "
   [[ "$(sips -g hasAlpha "$f" | awk '/hasAlpha/{print $2}')" == no ]] || i+="$f has an alpha channel (App Store rejects); "
@@ -99,7 +99,8 @@ demo="$(printf '%s\n' "$tracked" | grep -E '\.(md|ts|tsx|js|sh)$' | tr '\n' '\0'
 [[ -n "$demo" ]] && add WARN "Local demo password in docs" "mentioned in: $demo(local seed only; never use for production accounts)"
 
 # 9. owner values ------------------------------------------------------------------
-if [[ -n "${DAYFUNA_IOS_TEAM_ID:-}" && "$DAYFUNA_IOS_TEAM_ID" =~ ^[A-Z0-9]{10}$ ]]; then add PASS "iOS team id" "DAYFUNA_IOS_TEAM_ID set"; else add FAIL "iOS team id" "DAYFUNA_IOS_TEAM_ID not set (needs a paid Apple Developer membership)"; fi
+TEAM_ID="${DAYFUNA_IOS_TEAM_ID:-$(sed -n 's/.*DEVELOPMENT_TEAM = \([A-Z0-9]*\);.*/\1/p' "$PBXPROJ" | sort -u | head -1)}"
+if [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] && ! grep -q "DEVELOPMENT_TEAM = ;" "$PBXPROJ"; then add PASS "iOS team id" "$TEAM_ID (DEVELOPMENT_TEAM in Xcode project; ExportOptions teamID: $(sed -n '/teamID/{n;s/.*<string>\(.*\)<\/string>.*/\1/p;}' ios/ExportOptions.plist))"; else add FAIL "iOS team id" "no DEVELOPMENT_TEAM in the Xcode project and DAYFUNA_IOS_TEAM_ID not set"; fi
 STORE="${DAYFUNA_UPLOAD_STORE_FILE:-$(read_gradle_prop DAYFUNA_UPLOAD_STORE_FILE || true)}"
 [[ -z "$STORE" && -f "$SIGNING_ENV" ]] && STORE="$(sed -n 's/^DAYFUNA_UPLOAD_STORE_FILE=//p' "$SIGNING_ENV")"
 if [[ -n "$STORE" && -f "$STORE" ]]; then add PASS "Android upload keystore" "$STORE"; else add FAIL "Android upload keystore" "not configured (scripts/release/android-keystore.sh)"; fi
@@ -108,7 +109,12 @@ if find_android_sdk >/dev/null 2>&1 || grep -qs '^sdk.dir=' android/local.proper
 if scripts/release/validate-metadata.sh --strict >"$TMP/meta.log" 2>&1; then add PASS "Store metadata" "limits ok, no TODOs"; else add FAIL "Store metadata" "$(tail -1 "$TMP/meta.log"); run scripts/release/validate-metadata.sh"; fi
 todo_web="$(grep -rl 'TODO' store/web/apple-app-site-association store/web/assetlinks.json 2>/dev/null | tr '\n' ' ' || true)"
 if [[ -z "$todo_web" ]]; then add PASS "Association files" "no placeholders"; else add FAIL "Association files" "placeholders in: $todo_web(Team ID / SHA-256)"; fi
-if ls store/screenshots/ios/*.png >/dev/null 2>&1; then add WARN "Screenshots" "present, but from LOCAL demo data: re-capture against clean production data; iPad 13in and Android tablet sets still to do"; else add FAIL "Screenshots" "none in store/screenshots/ios"; fi
+if ls publish/assets/screenshots/iphone-6.9/*.png >/dev/null 2>&1; then add WARN "Screenshots" "publish/assets/screenshots/iphone-6.9 present, but from LOCAL demo data: re-capture against production data (publish/CHECKLIST.md); Android phone set is still resized iPhone frames"; else add FAIL "Screenshots" "none in publish/assets/screenshots/iphone-6.9 (scripts/release/capture-screenshots.sh, then node scripts/brand/generate-screenshots.js)"; fi
+fam="$(grep -o 'TARGETED_DEVICE_FAMILY = [^;]*' "$PBXPROJ" | sort -u | tr '\n' ' ')"
+if [[ "$fam" == "TARGETED_DEVICE_FAMILY = 1 " ]] && ! /usr/libexec/PlistBuddy -c "Print :UISupportedInterfaceOrientations~ipad" ios/Dayfuna/Info.plist >/dev/null 2>&1; then add PASS "iPhone-only (v1)" "TARGETED_DEVICE_FAMILY = 1, no iPad orientations: no iPad screenshots or iPad review needed"; else add FAIL "iPhone-only (v1)" "iPad still enabled ($fam): App Store Connect would require iPad 13in screenshots"; fi
+code="$(curl -s -m 10 -o /dev/null -w '%{http_code}' https://dayfuna.com/api/v1/services/cities 2>/dev/null || true)"
+code2="$(curl -s -m 10 -o /dev/null -w '%{http_code}' 'https://dayfuna.com/api/v1/services?limit=1' 2>/dev/null || true)"
+if [[ "$code" == 200 && "$code2" == 200 ]]; then add PASS "Production backend routes" "/services and /services/cities answer 200 on dayfuna.com"; else add FAIL "Production backend routes" "dayfuna.com: /services/cities=$code, /services=$code2 (expect 200). Apple reviewers hit production: see publish/PRODUCTION-BLOCKERS.md"; fi
 
 # 10. toolchain gates ----------------------------------------------------------------
 run_gate() { # name cmd...

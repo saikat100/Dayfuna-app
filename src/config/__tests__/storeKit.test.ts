@@ -7,12 +7,12 @@ const read = (p: string) => fs.readFileSync(abs(p), 'utf8').replace(/\n$/, '');
 
 /** Store limits (chars): App Store Connect and Play Console. See scripts/release/validate-metadata.sh. */
 const LIMITS: [string, number][] = [
-  ['store/metadata/ios/en-US/name.txt', 30],
-  ['store/metadata/ios/en-US/subtitle.txt', 30],
-  ['store/metadata/ios/en-US/promotional_text.txt', 170],
-  ['store/metadata/ios/en-US/description.txt', 4000],
-  ['store/metadata/ios/en-US/keywords.txt', 100],
-  ['store/metadata/ios/en-US/release_notes.txt', 4000],
+  ['publish/text/name.txt', 30],
+  ['publish/text/subtitle.txt', 30],
+  ['publish/text/promotional_text.txt', 170],
+  ['publish/text/description.txt', 4000],
+  ['publish/text/keywords.txt', 100],
+  ['publish/text/release_notes.txt', 4000],
   ['store/metadata/android/en-US/title.txt', 30],
   ['store/metadata/android/en-US/short_description.txt', 80],
   ['store/metadata/android/en-US/full_description.txt', 4000],
@@ -26,13 +26,13 @@ describe('store metadata', () => {
     expect([...s].length).toBeLessThanOrEqual(max);
   });
   it('keywords have no spaces after commas and no brand-mixing wording', () => {
-    expect(read('store/metadata/ios/en-US/keywords.txt')).not.toMatch(/, /);
+    expect(read('publish/text/keywords.txt')).not.toMatch(/, /);
     ['ios', 'android'].forEach(p =>
-      expect(read(`store/metadata/${p}/en-US/${p === 'ios' ? 'description' : 'full_description'}.txt`)).not.toMatch(/globeadmit|study.?abroad/i),
+      expect(read(p === 'ios' ? 'publish/text/description.txt' : 'store/metadata/android/en-US/full_description.txt')).not.toMatch(/globeadmit|study.?abroad/i),
     );
   });
   it('never carries the local demo credentials', () => {
-    ['store/metadata/ios/en-US/review_notes.txt', 'store/metadata/ios/en-US/description.txt'].forEach(f =>
+    ['publish/text/review_notes.txt', 'publish/text/description.txt'].forEach(f =>
       expect(read(f)).not.toMatch(/Demo@12345|@example\.com/),
     );
   });
@@ -44,5 +44,15 @@ describe('web drafts', () => {
     expect(aasa.applinks.details[0].appIDs[0]).toMatch(/\.com\.dayfuna\.app$/);
     const links = JSON.parse(read('store/web/assetlinks.json'));
     expect(links[0].target.package_name).toBe('com.dayfuna.app');
+  });
+});
+
+describe('iOS is iPhone-only for v1', () => {
+  it('targets the iPhone family only and declares no iPad orientations', () => {
+    const pbx = read('ios/Dayfuna.xcodeproj/project.pbxproj');
+    const families = pbx.match(/TARGETED_DEVICE_FAMILY = [^;]+;/g) ?? [];
+    expect(families.length).toBeGreaterThan(0);
+    families.forEach(f => expect(f).toBe('TARGETED_DEVICE_FAMILY = 1;'));
+    expect(read('ios/Dayfuna/Info.plist')).not.toMatch(/UISupportedInterfaceOrientations~ipad/);
   });
 });

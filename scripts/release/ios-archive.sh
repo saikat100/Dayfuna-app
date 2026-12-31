@@ -20,7 +20,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$REPO_ROOT"
 
-TEAM="${DAYFUNA_IOS_TEAM_ID:-}"
+TEAM="${DAYFUNA_IOS_TEAM_ID:-27B3RZQ3N3}"  # default: the owner's Individual team ("Abu Nabi"); override with the env var
 if [[ -z "$TEAM" || "$TEAM" == "TODO_TEAM_ID" ]]; then
   die "signing is not configured: set DAYFUNA_IOS_TEAM_ID to your 10-character Apple Developer Team ID
   (developer.apple.com > Account > Membership details). You need a paid Apple Developer Program membership;
@@ -34,7 +34,7 @@ ARCHIVE="ios/build/archive/Dayfuna.xcarchive"
 EXPORT_DIR="ios/build/export"
 OPTS="$(mktemp "${TMPDIR:-/tmp}/dayfuna-export.XXXXXX.plist")"
 trap 'rm -f "$OPTS"' EXIT
-sed "s/TODO_TEAM_ID/$TEAM/" ios/ExportOptions.plist >"$OPTS"
+sed -E "/<key>teamID<\/key>/{n;s#<string>[^<]*</string>#<string>$TEAM</string>#;}" ios/ExportOptions.plist >"$OPTS"
 if [[ "${DAYFUNA_IOS_UPLOAD:-0}" == "1" ]]; then
   /usr/libexec/PlistBuddy -c "Set :destination upload" "$OPTS"
   info "Upload mode: the build goes to App Store Connect, no local .ipa is kept"

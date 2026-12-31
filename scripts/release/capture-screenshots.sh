@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Captures REAL app screens from the iPhone 17 Pro Max simulator (dayfuna-test)
-# into store/screenshots/ios (1320x2868) and builds the Play phone set.
+# into publish/assets/screenshots/raw (1320x2868; compose the marketing frames
+# afterwards with `node scripts/brand/generate-screenshots.js`) and builds the Play
+# phone set in store/screenshots/android-phone.
 #
 #   DAYFUNA_DEMO_PASSWORD=... scripts/release/capture-screenshots.sh
 #
@@ -84,4 +86,4 @@ UDID="$UDID" OUT_DIR="$RAW/ios" node scripts/release/shot-session.js
 
 # 4. finish: size check, optimise, build the Play set
 node scripts/release/shot-post.js "$RAW/ios"
-ok "Screenshots written to store/screenshots/ios and store/screenshots/android-phone"
+ok "Raw captures in publish/assets/screenshots/raw; Play set in store/screenshots/android-phone. Next: node scripts/brand/generate-screenshots.js"

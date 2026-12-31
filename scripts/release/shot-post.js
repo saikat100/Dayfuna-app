@@ -1,7 +1,8 @@
 /* eslint-env node */
 /**
  * Post-processes raw simulator captures (arg 1 = directory with 01-home.png ...)
- * into store/screenshots/ios (1320x2868, optimised PNG, no alpha) and
+ * into publish/assets/screenshots/raw (1320x2868, optimised PNG, no alpha; the
+ * iOS kit, composed into marketing frames by scripts/brand/generate-screenshots.js) and
  * store/screenshots/android-phone (1080x2160 = Play's 2:1 limit).
  *
  * The Android set is the SAME iPhone frames scaled to fit and padded with the
@@ -31,7 +32,7 @@ const SHOTS = [
 const slug = t => t.toLowerCase().replace(/৳/g, 'taka').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 (async () => {
-  const outIos = path.join(ROOT, 'store/screenshots/ios');
+  const outIos = path.join(ROOT, 'publish/assets/screenshots/raw');
   const outAnd = path.join(ROOT, 'store/screenshots/android-phone');
   for (const d of [outIos, outAnd]) {
     fs.rmSync(d, { recursive: true, force: true });

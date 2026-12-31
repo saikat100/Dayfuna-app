@@ -1,6 +1,6 @@
 # Dayfuna — store submission pack (App Store + Google Play)
 
-Paste-ready copy and answers for App Store Connect and Play Console, plus the release checklist and an honest risk list. Publishing kit: see `PUBLISHING.md` and `store/`. Written against the app as built on 2026-12-05 (see `MOBILE.md` build log). Every `TODO(owner)` is something only the business owner can supply; nothing in this file invents contact details, ratings, awards, user counts or reviews.
+**iOS / App Store: the canonical, paste-ready kit is `publish/` (`publish/README.md`, text in `publish/text/`, screenshots in `publish/assets/`). Where this file and `publish/` differ for iOS, `publish/` wins; the iOS sections below are background.** Android / Play stays here. Paste-ready copy and answers for Play Console (and background for App Store Connect), plus the release checklist and an honest risk list. Publishing kit: see `PUBLISHING.md` and `store/`. Written against the app as built on 2026-12-05 (see `MOBILE.md` build log). Every `TODO(owner)` is something only the business owner can supply; nothing in this file invents contact details, ratings, awards, user counts or reviews.
 
 Voice: stays and travel in Bangladesh, prices in BDT (`৳`). No GlobeAdmit / study-abroad wording anywhere in store copy.
 
@@ -20,7 +20,7 @@ Contents: 1 Identity · 2 App Store copy · 3 Google Play copy · 4 Screenshots 
 | Secondary category (iOS, optional) | Lifestyle |
 | Version / build, first release | `1.0.0` / iOS build `1` / Android `versionCode 1` |
 | Minimum OS | iOS 15.1 (`IPHONEOS_DEPLOYMENT_TARGET`), Android minSdk 24 (7.0) |
-| Devices | iPhone + iPad (`TARGETED_DEVICE_FAMILY 1,2`), Android phones + tablets. iPhone is portrait only; iPad rotates. |
+| Devices | iOS: **iPhone only** (`TARGETED_DEVICE_FAMILY 1`, decided for v1, portrait only). Android phones + tablets. |
 | Marketing URL | `https://dayfuna.com` |
 | Support URL | `https://dayfuna.com/contact` (page exists; it lists the support email) |
 | Support email | `support@dayfuna.com` is what the web Contact page and `src/config/env.ts` (`SUPPORT_EMAIL`) already publish. TODO(owner): confirm this mailbox is monitored before submitting; Play requires a working contact email. |
@@ -48,61 +48,7 @@ Note: `package.json` currently says `0.0.1` while native and `env.ts` say `1.0.0
 
 ## 2. App Store Connect copy
 
-### Promotional text (<=170; editable without a new build)
-
-```
-Find apartments, houses, hotels and travel packages across Bangladesh. See prices in taka, check dates, request a stay and message your host.
-```
-
-### Description (<=4000)
-
-```
-Dayfuna is a marketplace for stays and travel in Bangladesh. Browse apartments, houses, hotels and travel packages from hosts and agencies, see the price in taka, and request your dates in a few steps.
-
-FOR TRAVELLERS
-- Browse without an account: featured stays, popular destinations, photos, amenities, house rules and reviews.
-- Search and filter by category, type of place, city and area, dates, number of guests, bedrooms, price range and amenities.
-- Check the availability calendar for a listing before you ask. Nights that are already taken are shown clearly.
-- See the full price before you send a request: nights, cleaning fee and total, shown in Bangladeshi taka (৳).
-- Request to book. A host or agency reviews each request and confirms or declines it; the status of every booking is shown in words on your Trips tab.
-- Message your host from the booking, and attach documents the host asks for (PDF, Word, PNG or JPEG, up to 10 MB each).
-- Read reviews written by guests who booked, and review your own stay afterwards.
-- Save favourite places on your device.
-- Read travel stories and read about each host or agency.
-
-FOR HOSTS AND AGENCIES
-Create a host account to switch the app into hosting mode:
-- A Today view with requests to answer, arrivals, departures, this month's bookings and occupancy.
-- Your listings: view, edit and create stays and travel packages.
-- Booking requests: confirm or decline, mark guests as checked in, and mark stays complete.
-- Block dates on the availability calendar.
-- Read guest reviews and reply to them.
-- Message your guests.
-
-GOOD TO KNOW
-- Dayfuna does not take payment inside the app. Payment for a stay or trip is arranged with the host or agency; a booking page records the payment method and status when one has been recorded.
-- Cancellation terms are set by each host or agency. Check them on the listing before you book.
-- Works in light and dark mode and respects your text-size setting.
-- You can delete your account from Account > Delete account, inside the app.
-
-Terms: https://dayfuna.com/terms
-Privacy: https://dayfuna.com/privacy
-Support: https://dayfuna.com/contact
-```
-
-### Keywords (<=100, comma-separated, no spaces after commas)
-
-```
-stay,apartment,house,hotel,travel,package,Bangladesh,Dhaka,booking,rental,trip,host,holiday,tour
-```
-
-Do not repeat the app name or category words Apple already indexes. Do not add competitor names.
-
-### What's New, 1.0.0 (<=4000)
-
-```
-First release of Dayfuna for iPhone and iPad. Browse stays and travel packages across Bangladesh, request your dates, message hosts and manage your trips. Hosts can manage listings and booking requests in the same app.
-```
+Moved: every App Store text field is a file in `publish/text/` (name, subtitle, promotional text, description, keywords, what's new, URLs, review notes, copyright), with limits and the field order in `publish/05-version-page.md`. Not duplicated here so the two cannot diverge.
 
 ---
 
@@ -148,8 +94,8 @@ First release of Dayfuna. Browse stays and travel packages across Bangladesh, re
 |---|---|---|---|
 | App Store | iPhone 6.9" (iPhone 16/17 Pro Max) | 1320x2868 (also accepts 1290x2796) | Yes (2 to 10). Apple scales it down for smaller iPhones. |
 | App Store | iPhone 6.5" (iPhone 11 Pro Max / XS Max) | 1284x2778 or 1242x2688 | Only if you do not provide 6.9" (6.9" alone is enough on current rules); provide if the console asks |
-| App Store | iPad 13" (iPad Pro M4/M5) | 2064x2752 | Yes, the app supports iPad |
-| App Store | iPad 12.9" (iPad Pro 2nd gen) | 2048x2732 | Only if the console asks; 13" covers it |
+| App Store | iPad 13" (iPad Pro M4/M5) | 2064x2752 | **Not needed**: the iOS app is iPhone-only for v1 |
+| App Store | iPad 12.9" | 2048x2732 | Not needed (iPhone only) |
 | Play | Phone | min 320px, max 3840px, 16:9 to 9:16; use 1080x1920 or 1080x2400, 2 to 8 | Yes (min 2) |
 | Play | 7" tablet | 1200x1920 portrait (or 1920x1200) | Recommended; required for tablet-optimised ranking |
 | Play | 10" tablet | 1600x2560 portrait (or 2560x1600) | Recommended |
@@ -178,7 +124,7 @@ Use only real screens. Light mode for the main set; optionally one dark-mode sho
 
 Do not show: Design Gallery (dev only), Welcome/Login forms with typed passwords, real customer names, phone numbers or emails, empty states, error banners, placeholder or "Skeleton" frames. Do not add star ratings, "#1", awards, download counts or press quotes to any frame.
 
-Tablet sets: capture 4, 2, 5, 6 and 8 at tablet size so the two-column layouts show. These were never inspected on a tablet (see section 10); look at every frame before uploading and drop any that look wrong.
+Android tablet sets: capture 4, 2, 5, 6 and 8 at tablet size so the two-column layouts show. These were never inspected on a tablet (see section 10); look at every frame before uploading and drop any that look wrong.
 
 ### Demo data note
 
@@ -192,7 +138,6 @@ Automated: `scripts/release/capture-screenshots.sh` (outputs `store/screenshots/
 # list and boot devices (pick the sizes you need)
 xcrun simctl list devices available
 xcrun simctl boot "iPhone 17 Pro Max"      # 6.9"
-xcrun simctl boot "iPad Pro 13-inch (M5)"  # iPad 13" (use the exact name from the list)
 open -a Simulator
 
 # optional: clean status bar (9:41, full battery, full bars)
@@ -238,28 +183,7 @@ Before submitting, sign in to production with each reviewer account on a real de
 
 ### Paste into "Notes"
 
-```
-Dayfuna is a marketplace for stays and travel in Bangladesh. Guests request to book apartments, houses, hotels and travel packages from hosts and agencies. Payment for stays is arranged with the host outside the app (real-world services), so there is no in-app purchase and no payment SDK. The app has no third-party login (email and password only), so Sign in with Apple does not apply.
-
-Reviewer accounts (production):
-Guest: <TODO email> / <TODO password>
-Host:  <TODO email> / <TODO password>
-
-How to reach each feature
-- Browse and search: open the app, no sign-in needed. Home > search, or Explore categories. Tap a listing for photos, price, availability and reviews.
-- Book a stay (guest): open a listing > "Check dates" > choose dates and guests > "Request to book". The request is created as Pending; the host confirms or declines it.
-- Trips and booking status (guest): Trips tab > a booking.
-- Documents (guest): Trips > a booking > Documents > add (Files, photo library or camera). Camera and photo access are requested only when you tap those options.
-- Messages: Messages tab > a booking thread (a thread exists once a booking exists; open it from the booking detail).
-- Review a stay: Trips > a completed booking > Write a review.
-- Hosting (host account): Account tab > "Switch to hosting". Host tabs: Today, Listings, Bookings, Messages, Account. Confirm or decline a request in Bookings > a request.
-- Account deletion: Account tab > Delete account (bottom of the screen) > enter password > confirm. This anonymises the account immediately. Deletion is refused while the account has active (pending, confirmed or in-progress) bookings; the screen explains this.
-- Privacy policy and Terms: Account > Settings > legal links, and on the Register screen.
-- Help and support: Account > Help and support.
-
-An ADMIN role exists but is web-only; an admin who signs in on mobile sees a notice to use the website.
-No ads, no tracking, no analytics SDKs. Network traffic is HTTPS only. Contact for questions: <TODO(owner) name, phone, email>.
-```
+Moved to `publish/text/review_notes.txt` (single copy; fill the TODO(owner) values there).
 
 ### Notes for yourself
 
@@ -446,7 +370,7 @@ Apple does not require a web page, only the in-app flow; it is fine to add the s
 4. Xcode: open `ios/Dayfuna.xcworkspace` (not the `.xcodeproj`), target `Dayfuna` > Signing & Capabilities > Team = your team, "Automatically manage signing", add the **Associated Domains** capability with `applinks:dayfuna.com` (and `applinks:www.dayfuna.com`) once the file below is published. Currently no `.entitlements` file exists.
 5. Set the scheme to Release, destination "Any iOS Device (arm64)", bump build, `Product > Archive`.
 6. Organizer > Distribute App > App Store Connect > Upload. Fix any "Missing compliance" or privacy-manifest warnings.
-7. TestFlight: wait for processing, add internal testers, install on at least one iPhone and one iPad; run the QA gates; optional external beta needs a short Beta App Review.
+7. TestFlight: wait for processing, add internal testers, install on at least one iPhone; run the QA gates; optional external beta needs a short Beta App Review.
 8. Fill the App Store Connect version page with section 2 copy, screenshots (section 4), App Privacy (section 6), age rating (section 7), review notes + reviewer accounts (section 5), privacy policy URL, support URL, copyright.
 9. Select the build, **Submit for Review**. Choose manual or automatic release.
 
@@ -506,7 +430,7 @@ Android App Links: publish `https://dayfuna.com/.well-known/assetlinks.json` wit
 - [ ] Messages: send, retry on failure, read marker, unread badge.
 - [ ] Host: switch mode, confirm and decline, complete, block dates, reply to a review, create and edit a listing.
 - [ ] Delete account on a disposable guest and a disposable host; confirm they cannot sign in and the email can register again.
-- [ ] Light and dark; largest Dynamic Type / font scale; iPhone SE-size and small Android; iPad portrait and landscape; Android tablet.
+- [ ] Light and dark; largest Dynamic Type / font scale; iPhone SE-size and small Android; Android tablet.
 - [ ] Legal links open (WebView) and external links open in the browser.
 - [ ] No Design Gallery, no `localhost` or `10.0.2.2` calls (check with a proxy or logs), no yellow/red boxes.
 - [ ] Screen reader pass (VoiceOver, TalkBack) on booking flow and Trips.
@@ -520,7 +444,7 @@ Android App Links: publish `https://dayfuna.com/.well-known/assetlinks.json` wit
 | Gap | Impact |
 |---|---|
 | Android has never been built or run here (no SDK/JDK); manifest and gradle only reviewed by reading. Keyboard avoidance on edge-to-edge, ripple, adaptive/monochrome icon, R8 keep rules untested | Treat the first Android build as unverified; do not promise an Android date until an internal-track build passes QA |
-| Tablet (iPad, Android) and small-phone (iPhone SE, 320dp) layouts reasoned about, not inspected | Tablet screenshots and "iPad supported" claims depend on a manual pass; Apple reviews on iPad |
+| Tablet (Android) and small-phone (iPhone SE, 320dp) layouts reasoned about, not inspected | Android tablet screenshots depend on a manual pass. iOS is iPhone-only, so Apple does not review on iPad |
 | Most tap interactions never exercised in a simulator (forms, dialogs, optimistic send, photo picking, camera, delete flow, saving a listing, replying to reviews, WebView legal pages, gallery pinch) | Run the QA gates on devices before submit |
 | Dark mode and large text only spot-checked | Fix before capturing the dark screenshot |
 | Push notifications not implemented (no library; nothing registers a device token). Notifications are in-app only | Do not mention push in any store text (copy above does not); no Push entitlement needed |
