@@ -6,12 +6,16 @@ import { Platform } from 'react-native';
  *   Android emulator -> 10.0.2.2 (the host machine)
  * On a physical device in dev, set DEV_API_HOST to the machine's LAN IP.
  * Release builds always use production over HTTPS.
+ *
+ * Set USE_LIVE_API to true to point a dev build (simulator/emulator/device)
+ * at the live API too. Be careful: it reads and writes real production data.
  */
+const USE_LIVE_API = false;
 const DEV_API_HOST: string | null = null;
 
 const DEV_HOST = DEV_API_HOST ?? (Platform.OS === 'android' ? '10.0.2.2' : 'localhost');
 
-export const API_BASE_URL: string = __DEV__
+export const API_BASE_URL: string = __DEV__ && !USE_LIVE_API
   ? `http://${DEV_HOST}:8000/api/v1`
   : 'https://dayfuna.com/api/v1';
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 import { palette, useTheme } from '../../theme';
 
@@ -134,9 +134,16 @@ export function PaintedFrame({ children, paint = 'marigold', compact = false, ti
   );
 }
 
-/** Marigold / magenta / parrot pennant strip. Chrome only (welcome screen, splash). */
-export function Bunting({ width = 96, height = 20 }: { width?: number; height?: number }) {
-  const count = Math.ceil(width / 32);
+const PENNANT_WIDTH = 32;
+
+/**
+ * Marigold / magenta / parrot pennant strip. Chrome only (welcome screen, splash, home hero).
+ * Without `width` it spans the full window width, so it never stops short on wide phones or tablets.
+ */
+export function Bunting({ width, height = 20 }: { width?: number; height?: number }) {
+  const { width: windowWidth } = useWindowDimensions();
+  width = width ?? windowWidth;
+  const count = Math.max(1, Math.ceil(width / PENNANT_WIDTH));
   const colorsList = [scales.marigold[400], scales.magenta[500], scales.parrot[500]];
   const pennantW = width / count;
   return (

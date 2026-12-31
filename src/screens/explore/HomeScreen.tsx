@@ -135,7 +135,7 @@ export function HomeScreen({ navigation }: GuestTabScreenProps<'Explore'>) {
               <SearchBar placeholder="Search a city, area or place" onPressField={() => navigation.navigate('Search')} />
             </PaintedFrame>
           </View>
-          <Bunting width={contentWidth} height={14} />
+          <Bunting height={14} />
         </View>
 
         {/* Categories */}
